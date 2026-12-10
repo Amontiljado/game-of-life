@@ -1,0 +1,19 @@
+@import "panel.css";
+
+body {
+    box-sizing: border-box;
+    border: 1px solid black;
+}
+
+fieldset {
+    display: flex;
+    flex-flow: column;
+}
+
+summary {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}

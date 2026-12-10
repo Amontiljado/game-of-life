@@ -11,6 +11,9 @@ const stylesHandler = 'style-loader';
 
 
 const config = {
+    experiments: {
+        css: true,
+    },
     entry: './src/main.ts',
     output: {
         path: path.resolve(__dirname, 'dist'),
@@ -33,10 +36,6 @@ const config = {
                 test: /\.(ts|tsx)$/i,
                 loader: 'ts-loader',
                 exclude: ['/node_modules/'],
-            },
-            {
-                test: /\.css$/i,
-                use: [stylesHandler,'css-loader'],
             },
             {
                 test: /\.(eot|svg|ttf|woff|woff2|png|jpg|gif)$/i,

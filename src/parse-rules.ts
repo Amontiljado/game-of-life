@@ -1,9 +1,9 @@
 import {GameRules} from "./models/game-rules";
 import {DEFAULT_CELL_TYPES_COUNT} from "./constants";
 
-// Expected pattern: B[<digits>]/S[<digits>][/<generations>]
+// Expected pattern: B[<digits>]/S[<digits>][/<generations>], case insensitive
 export const parseRules = (value: string): GameRules => {
-    const regExp = new RegExp(/^B\d*\/S\d*(\/[2-9]\d*)?$/g);
+    const regExp = new RegExp(/^B\d*\/S\d*(\/[2-9]\d*)?$/gi);
     if (!regExp.test(value)) throw new Error(`Invalid game rule: ${value}`);
 
     const [born, alive, generations] = value.split("/");

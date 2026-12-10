@@ -1,4 +1,4 @@
-# Conway's Game Of Life
+# Game Of Life
 
 ## How to
 Build:
@@ -14,6 +14,7 @@ npm run serve
 ## TODO
 - possibly runtime state inversion bug (works fine without simulation)
 - draw mod
-- further notation support (generations, different neighborhoods, etc.)
+- further notation support (different neighborhoods, etc.)
 - performance problem (need to dynamically change rendering speed)
 - exclude static cells from calculation
+- show statistics (text, maybe graphs?)

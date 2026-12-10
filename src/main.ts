@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import "./styles/index.css";
 import {container} from "tsyringe";
 import {CELL_SIZE, DELAY, HEIGHT, WIDTH} from "./constants";
 import {Visualizer} from "./visualizers/visualizer";

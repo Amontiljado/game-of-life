@@ -11,13 +11,19 @@ export class Configurator {
     private readonly lifeProbabilityLabel: HTMLLabelElement;
 
     private readonly styleSelector: HTMLSelectElement;
-    private readonly gameTypeSelector: HTMLSelectElement;
 
     private readonly playButton: HTMLButtonElement;
     private readonly drawButton: HTMLButtonElement;
     private readonly resetButton: HTMLButtonElement;
     private readonly invertButton: HTMLButtonElement;
     private readonly nextStepButton: HTMLButtonElement;
+
+    private readonly currentGameRule: HTMLElement;
+    private readonly gameRuleTypes: HTMLFieldSetElement;
+    private readonly predefinedGameRuleSelector: HTMLSelectElement;
+    private readonly customGameRuleField: HTMLInputElement;
+    private readonly saveNewRuleButton: HTMLButtonElement;
+    private isCustomRule = false;
 
     constructor(private configPanel: Element) {
         this.config = container.resolve(ConfigurationState);
@@ -33,7 +39,11 @@ export class Configurator {
 
         this.styleSelector = document.getElementById("style") as HTMLSelectElement;
 
-        this.gameTypeSelector = document.getElementById("game") as HTMLSelectElement;
+        this.gameRuleTypes = document.getElementById("game-rules-type") as HTMLFieldSetElement;
+        this.currentGameRule = document.getElementById("current-rule");
+        this.predefinedGameRuleSelector = document.getElementById("game") as HTMLSelectElement;
+        this.customGameRuleField = document.getElementById("custom-game-rule") as HTMLInputElement;
+        this.saveNewRuleButton = document.getElementById("custom-game-rule-button") as HTMLButtonElement;
 
         this.init();
     }
@@ -71,7 +81,11 @@ export class Configurator {
         this.nextStepButton.disabled = newPlaybackState;
         this.lifeProbabilityInput.disabled = newPlaybackState;
         this.styleSelector.disabled = newPlaybackState;
-        this.gameTypeSelector.disabled = newPlaybackState;
+
+        this.predefinedGameRuleSelector.disabled = newPlaybackState;
+        this.gameRuleTypes.disabled = newPlaybackState;
+        this.customGameRuleField.disabled = newPlaybackState;
+        this.saveNewRuleButton.disabled = newPlaybackState;
 
         this.config._playback = newPlaybackState;
         this.playButton.innerText = newPlaybackState ? "Pause" : "Play";
@@ -108,13 +122,48 @@ export class Configurator {
     }
 
     configureGameTypeSelector() {
-        this.gameTypeSelector.addEventListener("change", () => {
-            this.config.gameRules = this.gameTypeSelector.value;
+        // hide/show controls
+        this.gameRuleTypes.addEventListener("change", event => {
+            event.stopPropagation();
+            const target = event.target as HTMLInputElement;
+
+            this.isCustomRule = target.value === "custom-rule";
+            this.predefinedGameRuleSelector.hidden = this.isCustomRule;
+            this.customGameRuleField.hidden = !this.isCustomRule;
+            this.saveNewRuleButton.disabled = false;
+        });
+
+        // unlock save button
+        const changeGameRule = (event: Event) => {
+            event.stopPropagation();
+            this.saveNewRuleButton.disabled = false;
+        };
+
+        this.customGameRuleField.addEventListener("change", changeGameRule);
+        this.predefinedGameRuleSelector.addEventListener("change", changeGameRule);
+
+        // 1. get active rule depending on the rule type (predefined selector or custom input)
+        // 2. for custom input, check validation first
+        // 3. update state and show new rule in UI
+        // 4. fire event for update, disable save button (and, optionally, inversion state button)
+        this.saveNewRuleButton.addEventListener("click", event => {
+            event.stopPropagation();
+
+            const gameRule: string = this.isCustomRule
+                ? this.customGameRuleField.value
+                : this.predefinedGameRuleSelector.value;
+
+            const {validity} = this.customGameRuleField;
+            if (this.isCustomRule && (!validity.valid || !gameRule)) return;
+
+            this.currentGameRule.innerText = `Active rule: ${gameRule.toUpperCase()}`;
+            this.config.gameRules = gameRule;
 
             // state inversion makes no sense if there is more than 2 cell states
             this.invertButton.disabled = this.config.gameRules.generations !== DEFAULT_CELL_TYPES_COUNT;
 
             this.sendEvent(EventType.CHANGE_RULES);
+            this.saveNewRuleButton.disabled = true;
         });
     }
 

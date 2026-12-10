@@ -4,23 +4,6 @@
     <meta charset="utf-8"/>
     <meta name="description" content="Conway's Game of Life"/>
     <title>Game of Life</title>
-    <style>
-        body {
-            box-sizing: border-box;
-            border: 1px solid black;
-        }
-
-        .panel {
-            display: flex;
-            flex-flow: column;
-            padding: 5px;
-            margin-right: 0;
-        }
-
-        .hidden {
-            display: none;
-        }
-    </style>
 </head>
 <body role="main">
 <div class="hidden">
@@ -31,39 +14,75 @@
     <label id="lifeProbabilityLabel" for="lifeProbability">Life probability:</label>
     <input type="number" id="lifeProbability" name="Life probability" min="0" max="100" step="1"/>
 
-    <button id="play">Play</button>
-    <button id="invert">Invert state</button>
-    <button id="step">Next step</button>
-    <button id="reset">Reset</button>
-    <button id="draw" hidden>Draw</button>
+    <fieldset class="controls">
+        <legend>Controls</legend>
+        <button id="play">Play</button>
+        <button id="invert">Invert state</button>
+        <button id="step">Next step</button>
+        <button id="reset">Reset</button>
+        <button id="draw" hidden>Draw</button>
+    </fieldset>
 
-    <label for="style">Node style:</label>
-    <select id="style" name="Node style">
-        <option value="default" label="Default" selected></option>
-        <option value="circle" label="Circle"></option>
-        <option value="cat" label="Bop-bop-bop" hidden></option>
-    </select>
+    <details>
+        <summary>Node style</summary>
 
-    <label for="game">Game type:</label>
-    <select id="game" name="Game type">
-        <option value="B3/S23" label="Classic" selected></option>
-        <option value="B2/S" label="Seeds (B2/S)"></option>
-        <option value="B3/S012345678" label="Flakes (B3/S012345678)"></option>
-        <option value="B34/S34" label="34 Life (B34/S34)"></option>
-        <option value="B35678/S5678" label="Diamoeba (B35678/S5678)"></option>
-        <option value="B3678/S34678" label="Day & Night (B3678/S34678)"></option>
-        <option value="B4678/S35678" label="Anneal (B4678/S35678)"></option>
-        <option value="B368/S245" label="Morley (B368/S245)"></option>
-        <option value="B25/S4" label="B25/S4"></option>
-        <option value="B3/S12345" label="Labyrinth (B3/S12345)"></option>
-        <option value="B1/S012345678" label="H-tree (B1/S012345678)"></option>
-        <option value="B2/S0" label="Live free or die (B2/S0)"></option>
-        <option value="B234/S" label="Persian carpet (B234/S)"></option>
-        <option value="B378/S235678" label="Coagulation (B378/S235678)"></option>
-        <option value="B1357/S1357" label="Replicator (B1357/S1357)"></option>
-        <option value="B36/S125" label="2x2 (B36/S125)"></option>
-        <option value="B36/S23" label="HighLife (B36/S23)"></option>
-    </select>
+        <label for="style" hidden>Node style:</label>
+        <select id="style" name="Node style">
+            <option value="default" label="Default" selected></option>
+            <option value="circle" label="Circle"></option>
+            <option value="cat" label="Bop-bop-bop" hidden></option>
+        </select>
+    </details>
+
+    <!--  Different game rules (predefined or custom ones)  -->
+    <details open>
+        <summary>Game types</summary>
+
+        <fieldset id="game-rules-type" class="rule-types">
+            <legend><b id="current-rule">Active rule: B3/S23</b></legend>
+
+            <div>
+                <input type="radio" id="predefined-rules" name="game-rules-type" value="predefined" checked />
+                <label for="predefined-rules">Predefined rules</label>
+            </div>
+
+            <div>
+                <input type="radio" id="custom-rule" name="game-rules-type" value="custom-rule" />
+                <label for="custom-rule">Custom rule</label>
+            </div>
+        </fieldset>
+
+        <label for="game" hidden>Predefined types:</label>
+        <select id="game" name="Game type">
+            <option value="B3/S23" label="Classic (B3/S23)" selected></option>
+            <option value="B2/S" label="Seeds (B2/S)"></option>
+            <option value="B3/S012345678" label="Flakes (B3/S012345678)"></option>
+            <option value="B34/S34" label="34 Life (B34/S34)"></option>
+            <option value="B35678/S5678" label="Diamoeba (B35678/S5678)"></option>
+            <option value="B3678/S34678" label="Day & Night (B3678/S34678)"></option>
+            <option value="B4678/S35678" label="Anneal (B4678/S35678)"></option>
+            <option value="B368/S245" label="Morley (B368/S245)"></option>
+            <option value="B25/S4" label="B25/S4"></option>
+            <option value="B3/S12345" label="Labyrinth (B3/S12345)"></option>
+            <option value="B1/S012345678" label="H-tree (B1/S012345678)"></option>
+            <option value="B2/S0" label="Live free or die (B2/S0)"></option>
+            <option value="B234/S" label="Persian carpet (B234/S)"></option>
+            <option value="B378/S235678" label="Coagulation (B378/S235678)"></option>
+            <option value="B1357/S1357" label="Replicator (B1357/S1357)"></option>
+            <option value="B36/S125" label="2x2 (B36/S125)"></option>
+            <option value="B36/S23" label="HighLife (B36/S23)"></option>
+        </select>
+
+        <label for="custom-game-rule" hidden>Custom type:</label>
+        <input id="custom-game-rule"
+               class="custom-game-rule"
+               type="text"
+               placeholder="For example, B3/S23"
+               pattern="^[bB]\d*\/[sS]\d*(\/[2-9]\d*)?$"
+               hidden
+        />
+        <button id="custom-game-rule-button">Save</button>
+    </details>
 </dialog>
 <canvas id="canvas"></canvas>
 </body>
