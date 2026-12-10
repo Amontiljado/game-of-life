@@ -48,7 +48,7 @@ export abstract class Visualizer {
         );
     };
 
-    protected abstract drawCell(x: number, y: number, newStatus: boolean): void;
+    protected abstract drawCell(x: number, y: number, newStatus: number): void;
 
     protected cellToCoordinates(row: number, column: number): { x: number, y: number } {
         return {

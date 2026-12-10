@@ -10,8 +10,8 @@ export class CatVisualizer extends Visualizer {
         ]));
     }
 
-    protected drawCell(x: number, y: number, status: boolean): void {
+    protected drawCell(x: number, y: number, status: number): void {
         this.context.clearRect(x, y, CELL_SIZE, CELL_SIZE);
-        this.context.drawImage(this.statusToImage.get(status), x, y, CELL_SIZE, CELL_SIZE);
+        this.context.drawImage(this.statusToImage.get(!!status), x, y, CELL_SIZE, CELL_SIZE);
     }
 }
