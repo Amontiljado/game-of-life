@@ -1,0 +1,8 @@
+export enum EventType {
+    PLAY_GAME = "PLAY_GAME",
+    RESET_GAME = "RESET_GAME",
+    INVERT_STATE = "INVERT_STATE",
+    NEXT_STEP = "NEXT_STEP",
+    CHANGE_STYLE = "CHANGE_STYLE",
+    CHANGE_RULES = "CHANGE_RULES",
+}

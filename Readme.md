@@ -16,3 +16,4 @@ npm run serve
 - draw mod
 - further notation support (generations, different neighborhoods, etc.)
 - performance problem (need to dynamically change rendering speed)
+- exclude static cells from calculation

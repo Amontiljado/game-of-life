@@ -1,33 +1,22 @@
-import {CELL_SIZE, DEFAULT_LIFE_PROBABILITY, DELAY, HEIGHT, WIDTH} from "./constants";
-import {CellType} from "./models/cell-type";
+import "reflect-metadata";
+import {container} from "tsyringe";
+import {CELL_SIZE, DELAY, HEIGHT, WIDTH} from "./constants";
 import {Visualizer} from "./visualizers/visualizer";
 import {getVisualizer} from "./visualizers/get-visualizer";
 import {GameOfLife} from "./game-of-life";
-import {GameType} from "./models/game-type";
 import {State} from "./models/state";
+import {Configurator} from "./configurator";
+import {ConfigurationState} from "./configuration-state";
+import {CustomEventDetails} from "./models/custom-event-details";
+import {EventType} from "./models/event-type";
+import {Configuration} from "./models/configuration";
 
 export class Main {
-    private readonly canvas: HTMLCanvasElement;
-
-    private readonly lifeProbabilityInput: HTMLInputElement;
-    private readonly lifeProbabilityLabel: HTMLLabelElement;
-
-    private readonly playButton: HTMLButtonElement;
-    private readonly drawButton: HTMLButtonElement;
-    private readonly resetButton: HTMLButtonElement;
-    private readonly invertButton: HTMLButtonElement;
-    private readonly nextStepButton: HTMLButtonElement;
-
-    private readonly styleSelector: HTMLSelectElement;
-    private readonly gameTypeSelector: HTMLSelectElement;
-
-    private lifeProbability: number;
-    private playback: boolean = false;
+    private readonly configurator: Configurator;
+    private readonly config: Configuration = container.resolve(ConfigurationState);
 
     // todo draw mode
     // private draw: boolean = false;
-    private nodeStyle: CellType = CellType.DEFAULT;
-    private gameType: GameType = GameType.DEFAULT;
 
     private visualizer: Visualizer;
     private gameOfLife: GameOfLife;
@@ -36,135 +25,94 @@ export class Main {
 
     private invertOnNextStep = false;
 
-    constructor() {
-        this.canvas = document.createElement("canvas");
-        this.visualizer = new (getVisualizer(this.nodeStyle))(this.canvas);
+    constructor(private readonly canvas: HTMLCanvasElement, configPanel: Element) {
+        this.configurator = new Configurator(configPanel);
+        this.visualizer = new (getVisualizer(this.config.nodeStyle))(this.canvas);
 
-        this.playButton = document.getElementById('play') as HTMLButtonElement
-        this.drawButton = document.getElementById('draw') as HTMLButtonElement;
-        this.resetButton = document.getElementById('reset') as HTMLButtonElement;
-        this.invertButton = document.getElementById('invert') as HTMLButtonElement;
-        this.nextStepButton = document.getElementById('step') as HTMLButtonElement;
-
-        this.lifeProbabilityInput = document.getElementById('lifeProbability') as HTMLInputElement;
-        this.lifeProbabilityLabel = document.getElementById('lifeProbabilityLabel') as HTMLLabelElement;
-
-        this.lifeProbability = DEFAULT_LIFE_PROBABILITY;
-
-        this.styleSelector = document.getElementById('style') as HTMLSelectElement;
-
-        this.gameTypeSelector = document.getElementById('game') as HTMLSelectElement;
-
-        setTimeout(() => this.init(), 200);
+        this.init();
     }
 
     init() {
         this.configureCanvas();
-        this.configureProbability();
-        this.configurePlayback();
-        this.configureReset();
-        this.configureInvert();
-        this.configureNextStep();
-        this.configureStyleSelector();
-        this.configureGameTypeSelector();
-
         this.configureGame();
+        this.configureEventBus();
+    }
+
+    configureEventBus() {
+        document.body.addEventListener("custom", (event: CustomEvent<CustomEventDetails>) => {
+            event.stopPropagation();
+            const {type} = event.detail;
+
+            switch (type) {
+                case EventType.PLAY_GAME:
+                    return this.setPlayback();
+                case EventType.RESET_GAME:
+                    return this.resetGame();
+                case EventType.INVERT_STATE:
+                    return this.invertGameState();
+                case EventType.NEXT_STEP:
+                    return this.drawNextStep();
+                case EventType.CHANGE_STYLE:
+                    return this.changeVisualizer();
+                case EventType.CHANGE_RULES:
+                    return this.updateGameRules();
+                default:
+                    alert(`Unknown event type: ${type}`);
+            }
+        });
     }
 
     configureCanvas() {
         this.canvas.width = WIDTH * CELL_SIZE;
         this.canvas.height = HEIGHT * CELL_SIZE;
         this.canvas.getContext('2d').strokeStyle = 'transparent';
-        document.body.appendChild(this.canvas);
     }
 
-    configureProbability() {
-        this.lifeProbabilityInput.value = this.lifeProbability * 100 + '';
-        this.lifeProbabilityLabel.innerText = `Life probability: ${this.lifeProbabilityInput.value}%`;
-
-        this.lifeProbabilityInput.addEventListener('input', () => {
-            this.lifeProbability = parseInt(this.lifeProbabilityInput.value) / 100;
-            this.lifeProbabilityLabel.innerText = `Life probability: ${this.lifeProbabilityInput.value}%`;
-
-            this.resetButton.click();
-        });
+    changeVisualizer() {
+        this.visualizer = new (getVisualizer(this.config.nodeStyle))(this.canvas);
+        this.visualizer.drawState(this.state, true);
     }
 
-    configureStyleSelector() {
-        this.styleSelector.addEventListener('change', () => {
-            this.nodeStyle = this.styleSelector.value as CellType;
-            this.visualizer = new (getVisualizer(this.nodeStyle))(this.canvas);
+    updateGameRules() {
+        this.gameOfLife.updatePattern(this.config.gameType);
+    }
+
+    resetGame() {
+        const {lifeProbability, gameType} = this.config;
+        this.state = this.gameOfLife.initialize(lifeProbability, gameType);
+        this.visualizer.drawState(this.state);
+    }
+
+    drawNextStep() {
+        this.gameOfLife.getNextState();
+        this.state = this.gameOfLife.getCurrentState();
+        this.visualizer.drawState(this.state);
+    }
+
+    invertGameState() {
+        if (this.config.playback) {
+            this.invertOnNextStep = true;
+        } else {
+            this.state = this.gameOfLife.invertState();
             this.visualizer.drawState(this.state, true);
-        });
-    }
-
-    configureGameTypeSelector() {
-        this.gameTypeSelector.addEventListener('change', () => {
-            this.gameType = this.gameTypeSelector.value as GameType;
-
-            this.gameOfLife.updatePattern(this.gameType);
-        });
-    }
-
-    configureReset() {
-        this.resetButton.addEventListener('click', () => {
-            if (this.playback) this.playButton.click();
-
-            this.state = this.gameOfLife.initialize(this.lifeProbability, this.gameType);
-            this.visualizer.drawState(this.state);
-        });
-    }
-
-    configureNextStep() {
-        this.nextStepButton.addEventListener('click', () => {
-            this.gameOfLife.getNextState();
-            this.state = this.gameOfLife.getCurrentState();
-            this.visualizer.drawState(this.state);
-        });
-    }
-
-    configureInvert() {
-        this.invertButton.addEventListener('click', () => {
-            if (this.playback) {
-                this.invertOnNextStep = true;
-            } else {
-                this.state = this.gameOfLife.invertState();
-                this.visualizer.drawState(this.state, true);
-            }
-        });
+        }
     }
 
     configureGame() {
         this.gameOfLife = new GameOfLife();
-        this.state = this.gameOfLife.initialize(this.lifeProbability, this.gameType);
+        this.state = this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameType);
         this.visualizer.drawState(this.state, true);
     }
 
-    configurePlayback() {
-        this.playButton.addEventListener('click', () => this.setPlayback(!this.playback));
-        this.playback = false;
-    }
-
-    private setPlayback(newPlaybackState: boolean) {
-        this.drawButton.disabled = newPlaybackState;
-        this.nextStepButton.disabled = newPlaybackState;
-        this.lifeProbabilityInput.disabled = newPlaybackState;
-        this.styleSelector.disabled = newPlaybackState;
-        this.gameTypeSelector.disabled = newPlaybackState;
-
-        if (newPlaybackState) {
-            this.playButton.innerText = 'Pause';
-            this.playback = newPlaybackState;
+    private setPlayback() {
+        if (this.config.playback) {
             this.playGame();
-        } else {
-            this.playButton.innerText = 'Play';
-            this.playback = newPlaybackState;
         }
-    };
+    }
 
     private playGame () {
         const changedCells = this.gameOfLife.getNextState();
-        if (this.playback && !!changedCells) {
+        if (this.config.playback && changedCells) {
             this.state = this.gameOfLife.getCurrentState();
             if (this.invertOnNextStep) {
                 this.state = this.gameOfLife.invertState();
@@ -173,12 +121,15 @@ export class Main {
             this.visualizer.drawState(this.state);
             setTimeout(() => this.playGame(), DELAY);
         } else {
-            this.setPlayback(false);
+            // TODO stop automatically if no changed cells
+            // this.setPlayback(false);
         }
     };
 }
 
-
-new Main();
+new Main(
+    document.getElementById("canvas") as HTMLCanvasElement,
+    document.getElementById("config-panel")
+);
 
 
