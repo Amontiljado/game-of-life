@@ -12,7 +12,6 @@ import {EventType} from "./models/event-type";
 import {Configuration} from "./models/configuration";
 
 export class Main {
-    private readonly configurator: Configurator;
     private readonly config: Configuration = container.resolve(ConfigurationState);
 
     // todo draw mode
@@ -25,8 +24,7 @@ export class Main {
 
     private invertOnNextStep = false;
 
-    constructor(private readonly canvas: HTMLCanvasElement, configPanel: Element) {
-        this.configurator = new Configurator(configPanel);
+    constructor(private readonly canvas: HTMLCanvasElement) {
         this.visualizer = new (getVisualizer(this.config.nodeStyle))(this.canvas);
 
         this.init();
@@ -65,7 +63,7 @@ export class Main {
     configureCanvas() {
         this.canvas.width = WIDTH * CELL_SIZE;
         this.canvas.height = HEIGHT * CELL_SIZE;
-        this.canvas.getContext('2d').strokeStyle = 'transparent';
+        this.canvas.getContext("2d").strokeStyle = "transparent";
     }
 
     changeVisualizer() {
@@ -74,12 +72,12 @@ export class Main {
     }
 
     updateGameRules() {
-        this.gameOfLife.updatePattern(this.config.gameType);
+        this.gameOfLife.updatePattern(this.config.gameRules);
     }
 
     resetGame() {
-        const {lifeProbability, gameType} = this.config;
-        this.state = this.gameOfLife.initialize(lifeProbability, gameType);
+        const {lifeProbability, gameRules} = this.config;
+        this.state = this.gameOfLife.initialize(lifeProbability, gameRules);
         this.visualizer.drawState(this.state);
     }
 
@@ -100,7 +98,7 @@ export class Main {
 
     configureGame() {
         this.gameOfLife = new GameOfLife();
-        this.state = this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameType);
+        this.state = this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameRules);
         this.visualizer.drawState(this.state, true);
     }
 
@@ -127,9 +125,7 @@ export class Main {
     };
 }
 
-new Main(
-    document.getElementById("canvas") as HTMLCanvasElement,
-    document.getElementById("config-panel")
-);
+new Configurator(document.getElementById("config-panel"));
+new Main(document.getElementById("canvas") as HTMLCanvasElement);
 
 

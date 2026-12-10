@@ -1,14 +1,16 @@
 import {State} from "./models/state";
 import {HEIGHT, WIDTH} from "./constants";
 import {Cell} from "./models/cell";
+import {GameRules} from "./models/game-rules";
 
 export class GameOfLife {
     protected state: State;
     protected generation: number;
     protected deadToAliveNeighbors: number[];
     protected aliveToAliveNeighbors: number[];
+    protected maxTTL: number;
 
-    public initialize(lifeProbability: number, pattern: string): State {
+    public initialize(lifeProbability: number, pattern: GameRules): State {
         this.generation = 0;
         this.state = [];
 
@@ -32,18 +34,12 @@ export class GameOfLife {
         return this.state;
     }
 
-    public updatePattern(pattern: string) {
-        // todo verify by regex
-        const [deadToAlive, aliveToAlive] = pattern.split('/');
-        this.deadToAliveNeighbors = deadToAlive
-            .split('')                          // string -> char[]
-            .splice(1, deadToAlive.length)         // omit first symbol
-            .map(digit => parseInt(digit));       // char[] -> number[]
+    public updatePattern(gameRules: GameRules) {
+        const {deadToAlive, aliveToAlive, generations} = gameRules;
 
-        this.aliveToAliveNeighbors = aliveToAlive
-            .split('')
-            .splice(1, aliveToAlive.length)
-            .map(digit => parseInt(digit));
+        this.deadToAliveNeighbors = deadToAlive;
+        this.aliveToAliveNeighbors = aliveToAlive;
+        this.maxTTL = generations;
     }
 
     // todo return state, check same-state problem in a better way

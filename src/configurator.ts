@@ -1,8 +1,8 @@
 import {container} from "tsyringe";
 import {ConfigurationState} from "./configuration-state";
 import {CellType} from "./models/cell-type";
-import {GameType} from "./models/game-type";
 import {EventType} from "./models/event-type";
+import {DEFAULT_CELL_TYPES_COUNT} from "./constants";
 
 export class Configurator {
     private readonly config: ConfigurationState;
@@ -109,7 +109,11 @@ export class Configurator {
 
     configureGameTypeSelector() {
         this.gameTypeSelector.addEventListener("change", () => {
-            this.config._gameType = this.gameTypeSelector.value as GameType;
+            this.config.gameRules = this.gameTypeSelector.value;
+
+            // state inversion makes no sense if there is more than 2 cell states
+            this.invertButton.disabled = this.config.gameRules.generations !== DEFAULT_CELL_TYPES_COUNT;
+
             this.sendEvent(EventType.CHANGE_RULES);
         });
     }

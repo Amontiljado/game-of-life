@@ -3,6 +3,8 @@ import {DEFAULT_LIFE_PROBABILITY} from "./constants";
 import {CellType} from "./models/cell-type";
 import {GameType} from "./models/game-type";
 import {Configuration} from "./models/configuration";
+import {GameRules} from "./models/game-rules";
+import {parseRules} from "./parse-rules";
 
 @singleton()
 export class ConfigurationState implements Configuration {
@@ -21,9 +23,16 @@ export class ConfigurationState implements Configuration {
         return this._nodeStyle;
     }
 
-    _gameType: GameType = GameType.DEFAULT;
-    get gameType(): GameType {
-        return this._gameType;
+    _gameRules: GameRules = parseRules(GameType.DEFAULT);
+    get gameRules(): GameRules {
+        return this._gameRules;
+    }
+    set gameRules(value: string) {
+        try {
+            this._gameRules = parseRules(value);
+        } catch (error) {
+            alert(error.message);
+        }
     }
 }
 

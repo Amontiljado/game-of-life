@@ -1,9 +1,9 @@
 import {CellType} from "./cell-type";
-import {GameType} from "./game-type";
+import {GameRules} from "./game-rules";
 
 export interface Configuration {
     lifeProbability: number;
     playback: boolean;
     nodeStyle: CellType;
-    gameType: GameType;
+    gameRules: GameRules;
 }
