@@ -6,7 +6,7 @@ export const parseRules = (value: string): GameRules => {
     const regExp = new RegExp(/^B\d*\/S\d*(\/[2-9]\d*)?$/gi);
     if (!regExp.test(value)) throw new Error(`Invalid game rule: ${value}`);
 
-    const [born, alive, generations] = value.split("/");
+    const [born, alive = "", generations = 2] = value.split("/");
     const [bornSet, aliveSet] = [born, alive]
         .map(rule => new Set(
             rule
