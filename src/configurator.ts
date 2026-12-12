@@ -3,8 +3,12 @@ import {ConfigurationState} from "./configuration-state";
 import {CellType} from "./models/cell-type";
 import {EventType} from "./models/event-type";
 import {DEFAULT_CELL_TYPES_COUNT} from "./constants";
+import {EventEmitter} from "./events/event-emitter";
+import {StateFieldType} from "./models/state-field-type";
+import {parseRules} from "./utils/parse-rules";
+import {ChangeStatePayload} from "./models/change-state-payload";
 
-export class Configurator {
+export class Configurator extends EventEmitter {
     private readonly config: ConfigurationState;
 
     private readonly lifeProbabilityInput: HTMLInputElement;
@@ -23,7 +27,9 @@ export class Configurator {
     private readonly customGameRuleField: HTMLInputElement;
     private isCustomRule = false;
 
-    constructor(private configPanel: Element) {
+    constructor() {
+        super();
+
         this.config = container.resolve(ConfigurationState);
 
         this.playButton = document.getElementById("play") as HTMLButtonElement
@@ -59,7 +65,11 @@ export class Configurator {
         this.lifeProbabilityInput.value = lifeProbability * 100 + '';
 
         this.lifeProbabilityInput.addEventListener("input", () => {
-            this.config._lifeProbability = parseInt(this.lifeProbabilityInput.value) / 100;
+            const probability = parseInt(this.lifeProbabilityInput.value) / 100;
+            this.sendEvent(EventType.CHANGE_STATE, {
+                field: StateFieldType.LIFE_PROBABILITY,
+                value: probability,
+            } as ChangeStatePayload);
 
             this.resetButton.click();
         });
@@ -67,7 +77,10 @@ export class Configurator {
 
     configurePlayback() {
         this.playButton.addEventListener("click", () => this.setPlayback(!this.config.playback));
-        this.config._playback = false;
+        this.sendEvent(EventType.CHANGE_STATE, {
+            field: StateFieldType.PLAYBACK,
+            value: false,
+        });
     }
 
     private setPlayback(newPlaybackState: boolean) {
@@ -80,11 +93,11 @@ export class Configurator {
         this.gameRuleTypes.disabled = newPlaybackState;
         this.customGameRuleField.disabled = newPlaybackState;
 
-        this.config._playback = newPlaybackState;
+        this.sendEvent(EventType.CHANGE_STATE, {
+            field: StateFieldType.PLAYBACK,
+            value: newPlaybackState,
+        });
         this.playButton.innerText = newPlaybackState ? "Pause" : "Play";
-        if (newPlaybackState) {
-            this.sendEvent(EventType.PLAY_GAME);
-        }
     };
 
     configureReset() {
@@ -109,8 +122,11 @@ export class Configurator {
 
     configureStyleSelector() {
         this.styleSelector.addEventListener("change", () => {
-            this.config._nodeStyle = this.styleSelector.value as CellType;
-            this.sendEvent(EventType.CHANGE_STYLE);
+            const style = this.styleSelector.value as CellType;
+            this.sendEvent(EventType.CHANGE_STATE, {
+                field: StateFieldType.NODE_STYLE,
+                value: style,
+            });
         });
     }
 
@@ -125,7 +141,6 @@ export class Configurator {
             this.customGameRuleField.hidden = !this.isCustomRule;
         });
 
-        // unlock save button
         const changeGameRule = (event: Event) => {
             event.stopPropagation();
 
@@ -140,13 +155,16 @@ export class Configurator {
 
             try {
                 // 3. update state and show new rule in UI
-                this.config.gameRules = gameRule;
+                const parsedRule = parseRules(gameRule);
+                this.sendEvent(EventType.CHANGE_STATE, {
+                    field: StateFieldType.GAME_RULES,
+                    value: parsedRule,
+                });
                 this.currentGameRule.innerText = `Active rule: ${gameRule.toUpperCase()}`;
 
                 // 4. fire event for update, disable save button (and, optionally, inversion state button)
                 // state inversion makes no sense if there is more than 2 cell states
-                this.invertButton.disabled = this.config.gameRules.generations !== DEFAULT_CELL_TYPES_COUNT;
-                this.sendEvent(EventType.CHANGE_RULES);
+                this.invertButton.disabled = parsedRule.generations !== DEFAULT_CELL_TYPES_COUNT;
             } catch (error) {
                 console.error(error.message);
             }
@@ -154,12 +172,5 @@ export class Configurator {
 
         this.customGameRuleField.addEventListener("input", changeGameRule);
         this.predefinedGameRuleSelector.addEventListener("change", changeGameRule);
-    }
-
-    private sendEvent<T>(type: EventType, payload?: T): void {
-        const event = new CustomEvent("custom", {bubbles: true, detail: {
-            type, payload
-        }});
-        this.configPanel.dispatchEvent(event);
     }
 }

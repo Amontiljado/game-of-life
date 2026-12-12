@@ -1,5 +1,5 @@
-import {GameRules} from "./models/game-rules";
-import {DEFAULT_CELL_TYPES_COUNT} from "./constants";
+import {GameRules} from "../models/game-rules";
+import {DEFAULT_CELL_TYPES_COUNT} from "../constants";
 
 // Expected pattern: B[<digits>]/S[<digits>][/<generations>], case insensitive
 export const parseRules = (value: string): GameRules => {

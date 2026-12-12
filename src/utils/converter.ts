@@ -1,4 +1,4 @@
-import {CELL_SIZE} from "./constants";
+import {CELL_SIZE} from "../constants";
 
 export class Converter {
     static cellToCoordinates(row: number, column: number): { x: number, y: number } {

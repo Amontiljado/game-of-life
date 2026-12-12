@@ -5,4 +5,5 @@ export enum EventType {
     NEXT_STEP = "NEXT_STEP",
     CHANGE_STYLE = "CHANGE_STYLE",
     CHANGE_RULES = "CHANGE_RULES",
+    CHANGE_STATE = "CHANGE_STATE",
 }

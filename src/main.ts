@@ -1,18 +1,16 @@
-import "reflect-metadata";
-import "./styles/index.css";
 import {container} from "tsyringe";
 import {CELL_SIZE, DELAY, HEIGHT, WIDTH} from "./constants";
 import {Visualizer} from "./visualizers/visualizer";
 import {getVisualizer} from "./visualizers/get-visualizer";
 import {GameOfLife} from "./game-of-life";
 import {State} from "./models/state";
-import {Configurator} from "./configurator";
 import {ConfigurationState} from "./configuration-state";
 import {CustomEventDetails} from "./models/custom-event-details";
 import {EventType} from "./models/event-type";
 import {Configuration} from "./models/configuration";
+import {EventSubscriber} from "./events/event-subscriber";
 
-export class Main {
+export class Main extends EventSubscriber {
     private readonly config: Configuration = container.resolve(ConfigurationState);
 
     // todo draw mode
@@ -26,6 +24,8 @@ export class Main {
     private invertOnNextStep = false;
 
     constructor(private readonly canvas: HTMLCanvasElement) {
+        super();
+
         this.visualizer = new (getVisualizer(this.config.nodeStyle))(this.canvas);
 
         this.init();
@@ -34,31 +34,28 @@ export class Main {
     init() {
         this.configureCanvas();
         this.configureGame();
-        this.configureEventBus();
     }
 
-    configureEventBus() {
-        document.body.addEventListener("custom", (event: CustomEvent<CustomEventDetails>) => {
-            event.stopPropagation();
-            const {type} = event.detail;
+    handleEvent(event: CustomEvent<CustomEventDetails>): void {
+        const {type} = event.detail;
 
-            switch (type) {
-                case EventType.PLAY_GAME:
-                    return this.setPlayback();
-                case EventType.RESET_GAME:
-                    return this.resetGame();
-                case EventType.INVERT_STATE:
-                    return this.invertGameState();
-                case EventType.NEXT_STEP:
-                    return this.drawNextStep();
-                case EventType.CHANGE_STYLE:
-                    return this.changeVisualizer();
-                case EventType.CHANGE_RULES:
-                    return this.updateGameRules();
-                default:
-                    alert(`Unknown event type: ${type}`);
-            }
-        });
+        if (type === EventType.CHANGE_STATE) return;
+        event.stopPropagation();
+
+        switch (type) {
+            case EventType.PLAY_GAME:
+                return this.setPlayback();
+            case EventType.RESET_GAME:
+                return this.resetGame();
+            case EventType.INVERT_STATE:
+                return this.invertGameState();
+            case EventType.NEXT_STEP:
+                return this.drawNextStep();
+            case EventType.CHANGE_STYLE:
+                return this.changeVisualizer();
+            case EventType.CHANGE_RULES:
+                return this.updateGameRules();
+        }
     }
 
     configureCanvas() {
@@ -125,8 +122,3 @@ export class Main {
         }
     };
 }
-
-new Configurator(document.getElementById("config-panel"));
-new Main(document.getElementById("canvas") as HTMLCanvasElement);
-
-

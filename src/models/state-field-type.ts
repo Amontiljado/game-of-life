@@ -1,0 +1,6 @@
+export enum StateFieldType {
+    PLAYBACK = "PLAYBACK",
+    LIFE_PROBABILITY = "LIFE_PROBABILITY",
+    NODE_STYLE = "NODE_STYLE",
+    GAME_RULES = "GAME_RULES",
+}
