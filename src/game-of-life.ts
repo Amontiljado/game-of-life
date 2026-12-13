@@ -117,7 +117,10 @@ export class GameOfLife {
             this.state[bottomRow][leftColumn].status,
             this.state[row][leftColumn].status,
             this.state[topRow][leftColumn].status,
-        ].filter(Boolean).length;
+        ].reduce((acc, value) => {
+            if (value === ALIVE) acc++;
+            return acc;
+        }, 0);
     }
 
     private getStatusWithProbability(probability: number): number {

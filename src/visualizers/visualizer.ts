@@ -56,4 +56,34 @@ export abstract class Visualizer {
             y: row * CELL_SIZE,
         };
     }
+
+    /**
+     * Returns a color based on a cell age: <br/>
+     * - value = 0 - white
+     * - value = 1 - given color
+     * - value > 1 - shades of a given color
+     * @param cellAge An age of cell, non-negative integer
+     * @param hsl An array of integers representing given color in HSL
+     * @protected
+     */
+    protected getColor(cellAge: number, [h, s, l]: number[]) {
+        if (!Number.isSafeInteger(cellAge) || cellAge < 0) {
+            throw new RangeError("Value must be a non-negative safe integer");
+        }
+
+        switch (cellAge) {
+            case 0:
+                return "hsl(0, 0%, 100%)";
+            case 1:
+                return `hsl(${h}, ${s}%, ${l}%)`;
+            default:
+                const factor = 1 - 1 / cellAge;
+                const saturation = l === 0
+                    ? 0
+                    : s / cellAge;
+                const lightness = l + (100 - l) * factor;
+
+                return `hsl(${h}, ${saturation}%, ${lightness}%)`;
+        }
+    }
 }

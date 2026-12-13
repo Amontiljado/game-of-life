@@ -6,6 +6,7 @@ export class DefaultVisualizer extends Visualizer {
         if (status) {
             this.context.beginPath();
             this.context.rect(x, y, CELL_SIZE, CELL_SIZE);
+            this.context.fillStyle = this.getColor(status, [0, 100, 0]);
             this.context.fill();
         } else {
             this.context.clearRect(x, y, CELL_SIZE, CELL_SIZE);
