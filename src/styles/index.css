@@ -10,7 +10,22 @@ fieldset {
     flex-flow: column;
 }
 
+details {
+    padding-bottom: 10px;
+}
+
+details > *:nth-child(2) {
+    margin-top: 5px;
+}
+
+hr {
+    width: 100%;
+    color: lightgray;
+    margin: 0;
+}
+
 summary {
+    margin: 5px 0;
     cursor: pointer;
 }
 
