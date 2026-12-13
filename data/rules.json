@@ -1,0 +1,54 @@
+[
+  { "rule": "B3/S23", "name": "Conway's Life", "default": true,
+    "recommendedPresets": {
+      "random": 10
+    }
+  },
+  { "rule": "B0123478/S34678", "name": "Inverse Life",
+    "recommendedPresets": {
+      "random": 10
+    }
+  },
+  { "rule": "B2/S", "name": "Seeds" },
+  { "rule": "B3/S012345678", "name": "Flakes" },
+  { "rule": "B34/S34", "name": "34 Life" },
+  { "rule": "B35678/S5678", "name": "Diamoeba" },
+  { "rule": "B3678/S34678", "name": "Day & Night" },
+  { "rule": "B4678/S35678", "name": "Anneal" },
+  { "rule": "B368/S245", "name": "Morley" },
+  { "rule": "B25/S4", "name": "B25/S4" },
+  { "rule": "B3/S12345", "name": "Maze" },
+  { "rule": "B3/S1234", "name": "Mazectric" },
+  { "rule": "B37/S1234", "name": "Mazectric with mouses" },
+  { "rule": "B1/S012345678", "name": "H-tree" },
+  { "rule": "B2/S0", "name": "Live free or die" },
+  { "rule": "B234/S", "name": "Persian carpet" },
+  { "rule": "B378/S235678", "name": "Coagulation" },
+  { "rule": "B1357/S1357", "name": "Replicator" },
+  { "rule": "B36/S125", "name": "2x2" },
+  { "rule": "B36/S23", "name": "HighLife" },
+  { "rule": "B345/S4567", "name": "Assimilation" },
+  { "rule": "B3/S45678", "name": "Coral" },
+  { "rule": "B3678/S235678", "name": "Stains" },
+  {
+    "rule": "B45678/S2345",
+    "name": "Walled cities",
+    "recommendedPresets": {
+      "random": 20
+    }
+  },
+  {
+    "rule": "B2/S345/4",
+    "name": "Star Wars",
+    "recommendedPresets": {
+      "random": 2
+    }
+  },
+  {
+    "rule": "B2/S/3",
+    "name": "Brian's Brain",
+    "recommendedPresets": {
+      "random": 2
+    }
+  }
+]

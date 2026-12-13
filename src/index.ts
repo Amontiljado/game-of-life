@@ -3,9 +3,13 @@ import "./styles/index.css";
 import {Main} from "./main";
 import {Configurator} from "./configurator";
 import {ConfigurationState} from "./configuration-state";
-
-new ConfigurationState();
-new Configurator();
+import {container} from "tsyringe";
 
 const canvas = document.getElementById("canvas") as HTMLCanvasElement;
-new Main(canvas);
+container
+    .resolve(ConfigurationState)
+    .init()
+    .then(() => {
+        new Configurator();
+        new Main(canvas);
+    });

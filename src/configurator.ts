@@ -7,9 +7,10 @@ import {EventEmitter} from "./events/event-emitter";
 import {StateFieldType} from "./models/state-field-type";
 import {parseRules} from "./utils/parse-rules";
 import {ChangeStatePayload} from "./models/change-state-payload";
+import {Configuration} from "./models/configuration";
 
 export class Configurator extends EventEmitter {
-    private readonly config: ConfigurationState;
+    private readonly config: Configuration;
 
     private readonly lifeProbabilityInput: HTMLInputElement;
 
@@ -64,7 +65,8 @@ export class Configurator extends EventEmitter {
         const lifeProbability = this.config.lifeProbability;
         this.lifeProbabilityInput.value = lifeProbability * 100 + '';
 
-        this.lifeProbabilityInput.addEventListener("input", () => {
+        this.lifeProbabilityInput.addEventListener("input", event => {
+            event.stopPropagation();
             const probability = parseInt(this.lifeProbabilityInput.value) / 100;
             this.sendEvent(EventType.CHANGE_STATE, {
                 field: StateFieldType.LIFE_PROBABILITY,
@@ -76,7 +78,10 @@ export class Configurator extends EventEmitter {
     }
 
     configurePlayback() {
-        this.playButton.addEventListener("click", () => this.setPlayback(!this.config.playback));
+        this.playButton.addEventListener("click", event => {
+            event.stopPropagation();
+            this.setPlayback(!this.config.playback);
+        });
         this.sendEvent(EventType.CHANGE_STATE, {
             field: StateFieldType.PLAYBACK,
             value: false,
@@ -101,7 +106,8 @@ export class Configurator extends EventEmitter {
     };
 
     configureReset() {
-        this.resetButton.addEventListener("click", () => {
+        this.resetButton.addEventListener("click", event => {
+            event.stopPropagation();
             if (this.config.playback) {
                 // playButton works as play/pause button,
                 // so this actually stops the playback 
@@ -113,15 +119,23 @@ export class Configurator extends EventEmitter {
     }
 
     configureInvert() {
-        this.invertButton.addEventListener("click", () => this.sendEvent(EventType.INVERT_STATE));
+        this.invertButton.addEventListener("click", event => {
+            event.stopPropagation();
+            this.sendEvent(EventType.INVERT_STATE);
+        });
     }
 
     configureNextStep() {
-        this.nextStepButton.addEventListener("click", () => this.sendEvent(EventType.NEXT_STEP));
+        this.nextStepButton.addEventListener("click", event => {
+            event.stopPropagation();
+            this.sendEvent(EventType.NEXT_STEP);
+        });
     }
 
     configureStyleSelector() {
-        this.styleSelector.addEventListener("change", () => {
+        this.styleSelector.addEventListener("change", event => {
+            event.stopPropagation();
+
             const style = this.styleSelector.value as CellType;
             this.sendEvent(EventType.CHANGE_STATE, {
                 field: StateFieldType.NODE_STYLE,
@@ -130,7 +144,9 @@ export class Configurator extends EventEmitter {
         });
     }
 
-    configureGameTypeSelector() {
+    private configureGameTypeSelector() {
+        this.setupRulesList();
+
         // hide/show controls
         this.gameRuleTypes.addEventListener("change", event => {
             event.stopPropagation();
@@ -152,6 +168,9 @@ export class Configurator extends EventEmitter {
             // 2. for custom input, check validation first
             const {validity} = this.customGameRuleField;
             if (this.isCustomRule && (!validity.valid || !gameRule)) return;
+            if (!this.isCustomRule) {
+                this.customGameRuleField.value = gameRule;
+            }
 
             try {
                 // 3. update state and show new rule in UI
@@ -172,5 +191,23 @@ export class Configurator extends EventEmitter {
 
         this.customGameRuleField.addEventListener("input", changeGameRule);
         this.predefinedGameRuleSelector.addEventListener("change", changeGameRule);
+    }
+
+    private setupRulesList() {
+        const rules = this.config.getAlgorithmList();
+
+        rules.forEach(({rule, name, default: isDefault}) => {
+            const option = document.createElement("option");
+            option.value = rule;
+            option.label = name;
+
+            if (isDefault) {
+                option.selected = isDefault;
+                this.customGameRuleField.value = rule;
+                this.currentGameRule.innerText = `Active rule: ${rule.toUpperCase()}`;
+            }
+
+            this.predefinedGameRuleSelector.appendChild(option);
+        });
     }
 }
