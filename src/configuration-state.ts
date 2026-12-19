@@ -11,6 +11,8 @@ import {EventType} from "./models/event-type";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {StateFieldType} from "./models/state-field-type";
 import {RuleConfiguration} from "./models/rule-configuration";
+import rules from "../data/rules.json";
+
 
 @singleton()
 export class ConfigurationState extends EventBus implements Configuration {
@@ -20,8 +22,8 @@ export class ConfigurationState extends EventBus implements Configuration {
     }
 
     async init() {
-        const {default: presets} = await import("../data/rules.json", {with: { type: "json" }});
-        this._rules = new Map((presets as RuleConfiguration[]).map(
+        const ruleConfigs: RuleConfiguration[] = rules as RuleConfiguration[];
+        this._rules = new Map(ruleConfigs.map(
             presets => ([presets.rule.toUpperCase(), presets])
         ));
     }
