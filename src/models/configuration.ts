@@ -1,13 +1,13 @@
 import {CellType} from "./cell-type";
-import {GameRules} from "./game-rules";
-import {RulePreset} from "./rule-preset";
+import {GameRule} from "./game-rule";
+import {RuleConfiguration} from "./rule-configuration";
 
 export interface Configuration {
     lifeProbability: number;
     playback: boolean;
     nodeStyle: CellType;
-    gameRules: GameRules;
+    gameRules: GameRule;
+    rules: RuleConfiguration[];
 
-    getAlgorithmList(): RulePreset[];
-    getAlgorithmConfiguration(value: GameRules): RulePreset | null;
+    getAlgorithmConfiguration(value: GameRule): RuleConfiguration | null;
 }

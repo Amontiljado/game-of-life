@@ -3,14 +3,14 @@ import {DEFAULT_CELL_TYPES_COUNT, DEFAULT_LIFE_PROBABILITY} from "./constants";
 import {CellType} from "./models/cell-type";
 import {GameType} from "./models/game-type";
 import {Configuration} from "./models/configuration";
-import {GameRules} from "./models/game-rules";
+import {GameRule} from "./models/game-rule";
 import {parseRules} from "./utils/parse-rules";
 import {EventBus} from "./events/event-bus";
 import {CustomEventDetails} from "./models/custom-event-details";
 import {EventType} from "./models/event-type";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {StateFieldType} from "./models/state-field-type";
-import {RulePreset} from "./models/rule-preset";
+import {RuleConfiguration} from "./models/rule-configuration";
 
 @singleton()
 export class ConfigurationState extends EventBus implements Configuration {
@@ -21,12 +21,15 @@ export class ConfigurationState extends EventBus implements Configuration {
 
     async init() {
         const {default: presets} = await import("../data/rules.json", {with: { type: "json" }});
-        this.rules = new Map((presets as RulePreset[]).map(
+        this._rules = new Map((presets as RuleConfiguration[]).map(
             presets => ([presets.rule.toUpperCase(), presets])
         ));
     }
 
-    private rules: Map<string, RulePreset>;
+    private _rules: Map<string, RuleConfiguration>;
+    get rules(): RuleConfiguration[] {
+        return [...this._rules.values()];
+    }
 
     private _playback: boolean = false;
     get playback(): boolean {
@@ -43,8 +46,8 @@ export class ConfigurationState extends EventBus implements Configuration {
         return this._nodeStyle;
     }
 
-    private _gameRules: GameRules = parseRules(GameType.DEFAULT);
-    get gameRules(): GameRules {
+    private _gameRules: GameRule = parseRules(GameType.DEFAULT);
+    get gameRules(): GameRule {
         return this._gameRules;
     }
 
@@ -69,7 +72,7 @@ export class ConfigurationState extends EventBus implements Configuration {
                 this._nodeStyle = value;
                 this.sendEvent(EventType.CHANGE_STYLE);
                 return;
-            case StateFieldType.GAME_RULES:
+            case StateFieldType.GAME_RULE:
                 try {
                     this._gameRules = value;
                     this.sendEvent(EventType.CHANGE_RULES);
@@ -82,11 +85,7 @@ export class ConfigurationState extends EventBus implements Configuration {
         }
     }
 
-    getAlgorithmList(): RulePreset[] {
-        return [...this.rules.values()];
-    }
-
-    getAlgorithmConfiguration(value: GameRules): RulePreset | null {
+    getAlgorithmConfiguration(value: GameRule): RuleConfiguration | null {
         const {deadToAlive, aliveToAlive, generations} = value;
         const query = `B${deadToAlive.join()}/S${aliveToAlive.join()}`;
 
@@ -97,7 +96,7 @@ export class ConfigurationState extends EventBus implements Configuration {
         }
 
         return candidates
-            .map(candidate => this.rules.get(candidate))
+            .map(candidate => this._rules.get(candidate))
             .find(Boolean) || null;
     }
 }

@@ -3,7 +3,7 @@ import {CELL_SIZE, DELAY, HEIGHT, WIDTH} from "./constants";
 import {Visualizer} from "./visualizers/visualizer";
 import {getVisualizer} from "./visualizers/get-visualizer";
 import {GameOfLife} from "./game-of-life";
-import {State} from "./models/state";
+import {WorldState} from "./world-state";
 import {ConfigurationState} from "./configuration-state";
 import {CustomEventDetails} from "./models/custom-event-details";
 import {EventType} from "./models/event-type";
@@ -17,9 +17,9 @@ export class Main extends EventSubscriber {
     // private draw: boolean = false;
 
     private visualizer: Visualizer;
-    private gameOfLife: GameOfLife;
+    private readonly gameOfLife = new GameOfLife();
 
-    private state: State;
+    private readonly state = container.resolve(WorldState);
 
     private invertOnNextStep = false;
 
@@ -31,7 +31,7 @@ export class Main extends EventSubscriber {
         this.init();
     }
 
-    init() {
+    private init() {
         this.configureCanvas();
         this.configureGame();
     }
@@ -58,46 +58,44 @@ export class Main extends EventSubscriber {
         }
     }
 
-    configureCanvas() {
+    private configureCanvas() {
         this.canvas.width = WIDTH * CELL_SIZE;
         this.canvas.height = HEIGHT * CELL_SIZE;
         this.canvas.getContext("2d").strokeStyle = "transparent";
     }
 
-    changeVisualizer() {
+    private changeVisualizer() {
         this.visualizer = new (getVisualizer(this.config.nodeStyle))(this.canvas);
-        this.visualizer.drawState(this.state, true);
+        this.visualizer.drawState(true);
     }
 
-    updateGameRules() {
+    private updateGameRules() {
         this.gameOfLife.updatePattern(this.config.gameRules);
     }
 
-    resetGame() {
+    private resetGame() {
         const {lifeProbability, gameRules} = this.config;
-        this.state = this.gameOfLife.initialize(lifeProbability, gameRules);
-        this.visualizer.drawState(this.state);
+        this.gameOfLife.initialize(lifeProbability, gameRules);
+        this.visualizer.drawState();
     }
 
-    drawNextStep() {
+    private drawNextStep() {
         this.gameOfLife.getNextState();
-        this.state = this.gameOfLife.getCurrentState();
-        this.visualizer.drawState(this.state);
+        this.visualizer.drawState();
     }
 
-    invertGameState() {
+    private invertGameState() {
         if (this.config.playback) {
             this.invertOnNextStep = true;
         } else {
-            this.state = this.gameOfLife.invertState();
-            this.visualizer.drawState(this.state, true);
+            this.gameOfLife.invertState();
+            this.visualizer.drawState(true);
         }
     }
 
-    configureGame() {
-        this.gameOfLife = new GameOfLife();
-        this.state = this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameRules);
-        this.visualizer.drawState(this.state, true);
+    private configureGame() {
+        this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameRules);
+        this.visualizer.drawState();
     }
 
     private setPlayback() {
@@ -107,14 +105,13 @@ export class Main extends EventSubscriber {
     }
 
     private playGame () {
-        const changedCells = this.gameOfLife.getNextState();
-        if (this.config.playback && changedCells) {
-            this.state = this.gameOfLife.getCurrentState();
+        this.gameOfLife.getNextState();
+        if (this.config.playback && this.state.changedCount) {
             if (this.invertOnNextStep) {
-                this.state = this.gameOfLife.invertState();
+                this.gameOfLife.invertState(true);
                 this.invertOnNextStep = false;
             }
-            this.visualizer.drawState(this.state);
+            this.visualizer.drawState();
             setTimeout(() => this.playGame(), DELAY);
         } else {
             // TODO stop automatically if no changed cells

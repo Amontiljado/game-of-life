@@ -1,21 +1,21 @@
-import {State} from "./models/state";
+import {container} from "tsyringe";
+import {WorldState} from "./world-state";
 import {DEFAULT_CELL_TYPES_COUNT, HEIGHT, WIDTH} from "./constants";
 import {Cell} from "./models/cell";
-import {GameRules} from "./models/game-rules";
+import {GameRule} from "./models/game-rule";
+import {CellStatus} from "./models/cell-status";
 
-const DEAD = 0;
-const ALIVE = 1;
 
 export class GameOfLife {
-    protected state: State;
+    private state: WorldState = container.resolve(WorldState);
     protected generation: number;
-    protected deadToAliveNeighbors: number[];
-    protected aliveToAliveNeighbors: number[];
+    protected deadToAliveNeighbors: Set<number>;
+    protected aliveToAliveNeighbors: Set<number>;
     protected maxAge: number;
 
-    public initialize(lifeProbability: number, pattern: GameRules): State {
+    public initialize(lifeProbability: number, pattern: GameRule) {
         this.generation = 0;
-        this.state = [];
+        const state: Cell[][] = [];
 
         this.updatePattern(pattern);
 
@@ -23,7 +23,7 @@ export class GameOfLife {
             const row: Cell[] = [];
             for (let j = 0; j < WIDTH; j++) {
                 const status = this.getStatusWithProbability(lifeProbability);
-                const cell = {
+                const cell: Cell = {
                     row: i, column: j,
                     status,
                     next: status,
@@ -31,72 +31,57 @@ export class GameOfLife {
                 };
                 row.push(cell);
             }
-            this.state.push(row);
+            state.push(row);
         }
-
-        return this.state;
+        this.state.initialize(state);
     }
 
-    public updatePattern(gameRules: GameRules) {
+    public updatePattern(gameRules: GameRule) {
         const {deadToAlive, aliveToAlive, generations} = gameRules;
 
-        this.deadToAliveNeighbors = deadToAlive;
-        this.aliveToAliveNeighbors = aliveToAlive;
+        this.deadToAliveNeighbors = new Set(deadToAlive);
+        this.aliveToAliveNeighbors = new Set(aliveToAlive);
         this.maxAge = generations - 1;
     }
 
-    // todo return state, check same-state problem in a better way
-    public getNextState(): number {
-        let changedCount = 0;
+    // todo check same-state problem in a better way
+    public getNextState() {
         this.generation++;
         console.log(`Calculating new state #${this.generation}`);
         for (let i = 0; i < HEIGHT; i++) {
             for (let j = 0; j < WIDTH; j++) {
-                const cell = this.state[i][j];
                 const aliveNeighbours = this.countAliveNeighbours(i, j);
-                cell.next = this.getCellNextStatus(cell.status, aliveNeighbours);
-                cell.changed = cell.status !== cell.next;
-
-                if (cell.changed) changedCount++;
+                const oldStatus = this.state.getCellStatus(i, j);
+                const newStatus = this.getCellNextStatus(oldStatus, aliveNeighbours);
+                this.state.registerCellUpdate(i, j, newStatus);
             }
         }
 
-        console.log(`State #${this.generation} calculated, ${changedCount} cells changed their state`);
-        return changedCount;
+        console.log(`State #${this.generation} calculated, ${this.state.changedCount} cells changed their state`);
     };
 
-    public invertState(): State {
+    public invertState(updateChangedCount?: boolean) {
         if (this.maxAge + 1 > DEFAULT_CELL_TYPES_COUNT) throw new Error(`Impossible to invert state for a game with ${this.maxAge + 1} cell states`);
 
         // here we expect cell statuses to be binary (either alive or dead, no aging)
-        for (let i = 0; i < HEIGHT; i++) {
-            for (let j = 0; j < WIDTH; j++) {
-                const cell = this.state[i][j];
-                cell.status = cell.status === DEAD ? ALIVE : DEAD;
-                if (cell.next !== undefined) {
-                    cell.next = cell.next === DEAD ? ALIVE : DEAD;
-                }
-                cell.changed = true;
-            }
-        }
-        return this.state;
-    }
-
-    public getCurrentState(): State {
-        return this.state;
+        this.state.invertState(updateChangedCount);
     }
 
     protected getCellNextStatus(currentStatus: number, aliveNeighbours: number): number {
         switch (true) {
-            case currentStatus === DEAD:
+            case currentStatus === CellStatus.DEAD:
                 // dead -> became newborn or stay dead
-                return this.deadToAliveNeighbors.includes(aliveNeighbours) ? ALIVE : DEAD;
-            case currentStatus === ALIVE && this.aliveToAliveNeighbors.includes(aliveNeighbours):
+                return this.deadToAliveNeighbors.has(aliveNeighbours)
+                    ? CellStatus.ALIVE
+                    : CellStatus.DEAD;
+            case currentStatus === CellStatus.ALIVE && this.aliveToAliveNeighbors.has(aliveNeighbours):
                 // newborn -> staying young
-                return ALIVE;
+                return CellStatus.ALIVE;
             default:
                 // newborn or adult -> continue to age or die
-                return currentStatus + 1 > this.maxAge ? DEAD : currentStatus + 1;
+                return currentStatus + 1 > this.maxAge
+                    ? CellStatus.DEAD
+                    : currentStatus + 1;
         }
     };
 
@@ -109,21 +94,23 @@ export class GameOfLife {
         // todo support different search patterns
         // clockwise
         return [
-            this.state[topRow][column].status,
-            this.state[topRow][rightColumn].status,
-            this.state[row][rightColumn].status,
-            this.state[bottomRow][rightColumn].status,
-            this.state[bottomRow][column].status,
-            this.state[bottomRow][leftColumn].status,
-            this.state[row][leftColumn].status,
-            this.state[topRow][leftColumn].status,
+            this.state.getCellStatus(topRow, column),
+            this.state.getCellStatus(topRow, rightColumn),
+            this.state.getCellStatus(row, rightColumn),
+            this.state.getCellStatus(bottomRow, rightColumn),
+            this.state.getCellStatus(bottomRow, column),
+            this.state.getCellStatus(bottomRow, leftColumn),
+            this.state.getCellStatus(row, leftColumn),
+            this.state.getCellStatus(topRow, leftColumn),
         ].reduce((acc, value) => {
-            if (value === ALIVE) acc++;
+            if (value === CellStatus.ALIVE) acc++;
             return acc;
         }, 0);
     }
 
     private getStatusWithProbability(probability: number): number {
-        return Math.random() < probability ? ALIVE : DEAD;
+        return Math.random() < probability
+            ? CellStatus.ALIVE
+            : CellStatus.DEAD;
     }
 }

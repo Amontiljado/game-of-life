@@ -51,17 +51,14 @@ export class Configurator extends EventEmitter {
         this.init();
     }
 
-    init() {
-        this.configureProbability();
-        this.configurePlayback();
-        this.configureReset();
-        this.configureInvert();
-        this.configureNextStep();
-        this.configureStyleSelector();
-        this.configureGameTypeSelector();
+    private init() {
+        this.configureInitializationPanel();
+        this.configureControlPanel();
+        this.configureStylePanel();
+        this.configureGameTypePanel();
     }
 
-    configureProbability() {
+    private configureInitializationPanel() {
         const lifeProbability = this.config.lifeProbability;
         this.lifeProbabilityInput.value = lifeProbability * 100 + '';
 
@@ -77,7 +74,14 @@ export class Configurator extends EventEmitter {
         });
     }
 
-    configurePlayback() {
+    private configureControlPanel() {
+        this.configurePlayButton();
+        this.configureResetButton();
+        this.configureInvertButton();
+        this.configureNextStepButton();
+    }
+
+    private configurePlayButton() {
         this.playButton.addEventListener("click", event => {
             event.stopPropagation();
             this.setPlayback(!this.config.playback);
@@ -105,7 +109,7 @@ export class Configurator extends EventEmitter {
         this.playButton.innerText = newPlaybackState ? "Pause" : "Play";
     };
 
-    configureReset() {
+    private configureResetButton() {
         this.resetButton.addEventListener("click", event => {
             event.stopPropagation();
             if (this.config.playback) {
@@ -118,21 +122,21 @@ export class Configurator extends EventEmitter {
         });
     }
 
-    configureInvert() {
+    private configureInvertButton() {
         this.invertButton.addEventListener("click", event => {
             event.stopPropagation();
             this.sendEvent(EventType.INVERT_STATE);
         });
     }
 
-    configureNextStep() {
+    private configureNextStepButton() {
         this.nextStepButton.addEventListener("click", event => {
             event.stopPropagation();
             this.sendEvent(EventType.NEXT_STEP);
         });
     }
 
-    configureStyleSelector() {
+    private configureStylePanel() {
         this.styleSelector.addEventListener("change", event => {
             event.stopPropagation();
 
@@ -144,7 +148,7 @@ export class Configurator extends EventEmitter {
         });
     }
 
-    private configureGameTypeSelector() {
+    private configureGameTypePanel() {
         this.setupRulesList();
 
         // hide/show controls
@@ -176,7 +180,7 @@ export class Configurator extends EventEmitter {
                 // 3. update state and show new rule in UI
                 const parsedRule = parseRules(gameRule);
                 this.sendEvent(EventType.CHANGE_STATE, {
-                    field: StateFieldType.GAME_RULES,
+                    field: StateFieldType.GAME_RULE,
                     value: parsedRule,
                 });
                 this.currentGameRule.innerText = `Active rule: ${gameRule.toUpperCase()}`;
@@ -194,7 +198,7 @@ export class Configurator extends EventEmitter {
     }
 
     private setupRulesList() {
-        const rules = this.config.getAlgorithmList();
+        const rules = this.config.rules;
 
         rules.forEach(({rule, name, default: isDefault}) => {
             const option = document.createElement("option");

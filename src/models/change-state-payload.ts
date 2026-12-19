@@ -1,5 +1,5 @@
 import {StateFieldType} from "./state-field-type";
-import {GameRules} from "./game-rules";
+import {GameRule} from "./game-rule";
 import {CellType} from "./cell-type";
 
 
@@ -13,6 +13,6 @@ export type ChangeStatePayload = {
     field: StateFieldType.NODE_STYLE,
     value: CellType,
 } | {
-    field: StateFieldType.GAME_RULES,
-    value: GameRules;
+    field: StateFieldType.GAME_RULE,
+    value: GameRule;
 };

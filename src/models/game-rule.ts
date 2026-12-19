@@ -1,4 +1,4 @@
-export interface GameRules {
+export interface GameRule {
     deadToAlive: number[];
     aliveToAlive: number[];
     generations: number;

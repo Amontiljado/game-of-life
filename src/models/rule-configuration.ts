@@ -1,4 +1,4 @@
-export interface RulePreset {
+export interface RuleConfiguration {
     rule: string;
     name: string;
     default?: boolean;

@@ -1,10 +1,13 @@
-import {State} from "../models/state";
+import {container} from "tsyringe";
+import {WorldState} from "../world-state";
 import {CELL_SIZE, HEIGHT, WIDTH} from "../constants";
 
 export abstract class Visualizer {
     protected readonly context: CanvasRenderingContext2D;
 
     protected readonly statusToImage: Map<boolean, HTMLImageElement>;
+
+    private readonly state = container.resolve(WorldState);
 
     // todo Map -> array
     constructor(private canvas: HTMLCanvasElement, imgIds?: Map<boolean, string>) {
@@ -26,10 +29,8 @@ export abstract class Visualizer {
         );
     }
 
-    public drawState(state: State, forced?: boolean): void {
-        const cellsToRedraw = forced
-            ? state.flat()
-            : state.flat().filter(({changed}) => changed);
+    public drawState(forced?: boolean): void {
+        const cellsToRedraw = this.state.getUpdatedCells(forced);
 
         const timestamp = window.requestAnimationFrame(
             () => cellsToRedraw.forEach(cell => {
@@ -40,9 +41,7 @@ export abstract class Visualizer {
                 this.drawCell(x, y, statusToDraw);
 
                 if (!forced) {
-                    cell.status = next;
-                    cell.next = undefined;
-                    cell.changed = false;
+                    this.state.applyCellUpdate(row, column);
                 }
             })
         );
