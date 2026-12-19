@@ -3,11 +3,12 @@
   "description": "game-of-life",
   "name": "webpack-project",
   "scripts": {
-    "dev": "tsc -b && vite --open",
+    "dev": "tsc -b && vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^5.9.3"
   },
   "dependencies": {
