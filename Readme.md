@@ -1,5 +1,13 @@
 # Game Of Life
 
+A flexible cellular automaton simulator based on Conway’s Game of Life, with support for:
+
+- Different predefined rule sets
+- Custom user-defined rules
+- Multiple cell states (i.e. cell aging)
+- Various visualization methods
+- Several field initialization types: random values, patterns, presets etc.
+
 ## How to
 Build:
 ```bash
@@ -8,7 +16,7 @@ npm run build
 
 Local server:
 ```bash
-npm run serve
+npm run dev
 ```
 
 ## TODO

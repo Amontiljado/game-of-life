@@ -2,18 +2,21 @@ import {Cell} from "./models/cell";
 import {singleton} from "tsyringe";
 import {HEIGHT, WIDTH} from "./constants";
 import {CellStatus} from "./models/cell-status";
+import {getInitializer} from "./initializers/get-initializer";
 
 
 @singleton()
 export class WorldState {
     private cells: Cell[][];
+
     private _changedCount: number;
     get changedCount() {
         return this._changedCount;
     }
 
-    initialize(newState: Cell[][]) {
-        this.cells = newState;
+    initialize() {
+        const initializer = getInitializer();
+        this.cells = initializer();
         this._changedCount = HEIGHT * WIDTH;
     }
 

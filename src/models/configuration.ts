@@ -1,13 +1,17 @@
 import {CellType} from "./cell-type";
 import {GameRule} from "./game-rule";
 import {RuleConfiguration} from "./rule-configuration";
+import {InitializationType} from "./initialization-type";
+import {InitializationDetails} from "./initialization-details";
 
 export interface Configuration {
-    lifeProbability: number;
     playback: boolean;
     nodeStyle: CellType;
-    gameRules: GameRule;
+    gameRule: GameRule;
     rules: RuleConfiguration[];
+    initializationType: InitializationType;
 
     getAlgorithmConfiguration(value: GameRule): RuleConfiguration | null;
+
+    getInitializationSettings<T extends InitializationType>(type: T): InitializationDetails[T];
 }

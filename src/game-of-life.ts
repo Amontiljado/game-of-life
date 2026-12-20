@@ -1,7 +1,6 @@
 import {container} from "tsyringe";
 import {WorldState} from "./world-state";
 import {DEFAULT_CELL_TYPES_COUNT, HEIGHT, WIDTH} from "./constants";
-import {Cell} from "./models/cell";
 import {GameRule} from "./models/game-rule";
 import {CellStatus} from "./models/cell-status";
 
@@ -13,27 +12,11 @@ export class GameOfLife {
     protected aliveToAliveNeighbors: Set<number>;
     protected maxAge: number;
 
-    public initialize(lifeProbability: number, pattern: GameRule) {
+    public initialize(pattern: GameRule) {
         this.generation = 0;
-        const state: Cell[][] = [];
 
         this.updatePattern(pattern);
-
-        for (let i = 0; i < HEIGHT; i++) {
-            const row: Cell[] = [];
-            for (let j = 0; j < WIDTH; j++) {
-                const status = this.getStatusWithProbability(lifeProbability);
-                const cell: Cell = {
-                    row: i, column: j,
-                    status,
-                    next: status,
-                    changed: true
-                };
-                row.push(cell);
-            }
-            state.push(row);
-        }
-        this.state.initialize(state);
+        this.state.initialize();
     }
 
     public updatePattern(gameRules: GameRule) {
@@ -67,7 +50,7 @@ export class GameOfLife {
         this.state.invertState(updateChangedCount);
     }
 
-    protected getCellNextStatus(currentStatus: number, aliveNeighbours: number): number {
+    private getCellNextStatus(currentStatus: number, aliveNeighbours: number): number {
         switch (true) {
             case currentStatus === CellStatus.DEAD:
                 // dead -> became newborn or stay dead
@@ -85,7 +68,7 @@ export class GameOfLife {
         }
     };
 
-    protected countAliveNeighbours(row: number, column: number): number {
+    private countAliveNeighbours(row: number, column: number): number {
         const topRow = row !== 0 ? row - 1 : HEIGHT - 1;
         const bottomRow = row !== HEIGHT - 1 ? row + 1 : 0;
         const leftColumn = column !== 0 ? column - 1 : WIDTH - 1;
@@ -106,11 +89,5 @@ export class GameOfLife {
             if (value === CellStatus.ALIVE) acc++;
             return acc;
         }, 0);
-    }
-
-    private getStatusWithProbability(probability: number): number {
-        return Math.random() < probability
-            ? CellStatus.ALIVE
-            : CellStatus.DEAD;
     }
 }

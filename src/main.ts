@@ -1,20 +1,17 @@
 import {container} from "tsyringe";
-import {CELL_SIZE, DELAY, HEIGHT, WIDTH} from "./constants";
+import {CELL_SIZE, CONFIGURATION_STATE_TOKEN, DELAY, HEIGHT, WIDTH} from "./constants";
 import {Visualizer} from "./visualizers/visualizer";
 import {getVisualizer} from "./visualizers/get-visualizer";
 import {GameOfLife} from "./game-of-life";
 import {WorldState} from "./world-state";
-import {ConfigurationState} from "./configuration-state";
 import {CustomEventDetails} from "./models/custom-event-details";
 import {EventType} from "./models/event-type";
 import {Configuration} from "./models/configuration";
 import {EventSubscriber} from "./events/event-subscriber";
 
-export class Main extends EventSubscriber {
-    private readonly config: Configuration = container.resolve(ConfigurationState);
 
-    // todo draw mode
-    // private draw: boolean = false;
+export class Main extends EventSubscriber {
+    private readonly config: Configuration = container.resolve<Configuration>(CONFIGURATION_STATE_TOKEN);
 
     private visualizer: Visualizer;
     private readonly gameOfLife = new GameOfLife();
@@ -46,7 +43,7 @@ export class Main extends EventSubscriber {
             case EventType.PLAY_GAME:
                 return this.setPlayback();
             case EventType.RESET_GAME:
-                return this.resetGame();
+                return this.configureGame();
             case EventType.INVERT_STATE:
                 return this.invertGameState();
             case EventType.NEXT_STEP:
@@ -70,13 +67,7 @@ export class Main extends EventSubscriber {
     }
 
     private updateGameRules() {
-        this.gameOfLife.updatePattern(this.config.gameRules);
-    }
-
-    private resetGame() {
-        const {lifeProbability, gameRules} = this.config;
-        this.gameOfLife.initialize(lifeProbability, gameRules);
-        this.visualizer.drawState();
+        this.gameOfLife.updatePattern(this.config.gameRule);
     }
 
     private drawNextStep() {
@@ -94,7 +85,9 @@ export class Main extends EventSubscriber {
     }
 
     private configureGame() {
-        this.gameOfLife.initialize(this.config.lifeProbability, this.config.gameRules);
+        const {gameRule} = this.config;
+
+        this.gameOfLife.initialize(gameRule);
         this.visualizer.drawState();
     }
 

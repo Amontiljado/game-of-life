@@ -1,13 +1,15 @@
 import {container} from "tsyringe";
-import {ConfigurationState} from "./configuration-state";
+import {InitializationType} from "./models/initialization-type";
 import {CellType} from "./models/cell-type";
 import {EventType} from "./models/event-type";
-import {DEFAULT_CELL_TYPES_COUNT} from "./constants";
+import {CONFIGURATION_STATE_TOKEN, DEFAULT_CELL_TYPES_COUNT} from "./constants";
 import {EventEmitter} from "./events/event-emitter";
 import {StateFieldType} from "./models/state-field-type";
-import {parseRules} from "./utils/parse-rules";
+import {parseRule} from "./utils/parse-rule";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {Configuration} from "./models/configuration";
+import {PatternType} from "./models/pattern-type";
+
 
 export class Configurator extends EventEmitter {
     private readonly config: Configuration;
@@ -17,11 +19,15 @@ export class Configurator extends EventEmitter {
     private readonly styleSelector: HTMLSelectElement;
 
     private readonly playButton: HTMLButtonElement;
-    private readonly drawButton: HTMLButtonElement;
     private readonly resetButton: HTMLButtonElement;
     private readonly invertButton: HTMLButtonElement;
     private readonly nextStepButton: HTMLButtonElement;
 
+    private readonly fieldInitializationTabs: HTMLFieldSetElement;
+    private readonly fieldInitializationTypes: HTMLFieldSetElement;
+    private readonly initPatternSelector: HTMLSelectElement;
+
+    private readonly gameTypeTabs: HTMLFieldSetElement;
     private readonly currentGameRule: HTMLElement;
     private readonly gameRuleTypes: HTMLFieldSetElement;
     private readonly predefinedGameRuleSelector: HTMLSelectElement;
@@ -31,10 +37,9 @@ export class Configurator extends EventEmitter {
     constructor() {
         super();
 
-        this.config = container.resolve(ConfigurationState);
+        this.config = container.resolve<Configuration>(CONFIGURATION_STATE_TOKEN);
 
         this.playButton = document.getElementById("play") as HTMLButtonElement
-        this.drawButton = document.getElementById("draw") as HTMLButtonElement;
         this.resetButton = document.getElementById("reset") as HTMLButtonElement;
         this.invertButton = document.getElementById("invert") as HTMLButtonElement;
         this.nextStepButton = document.getElementById("step") as HTMLButtonElement;
@@ -43,10 +48,15 @@ export class Configurator extends EventEmitter {
 
         this.styleSelector = document.getElementById("style") as HTMLSelectElement;
 
+        this.gameTypeTabs = document.getElementById("game-types") as HTMLFieldSetElement;
         this.gameRuleTypes = document.getElementById("game-rules-type") as HTMLFieldSetElement;
         this.currentGameRule = document.getElementById("current-rule");
         this.predefinedGameRuleSelector = document.getElementById("game") as HTMLSelectElement;
         this.customGameRuleField = document.getElementById("custom-game-rule") as HTMLInputElement;
+
+        this.fieldInitializationTabs = document.getElementById("initialization-types") as HTMLFieldSetElement;
+        this.fieldInitializationTypes = document.getElementById("field-init") as HTMLFieldSetElement;
+        this.initPatternSelector = document.getElementById("pattern-selector") as HTMLSelectElement;
 
         this.init();
     }
@@ -59,18 +69,43 @@ export class Configurator extends EventEmitter {
     }
 
     private configureInitializationPanel() {
-        const lifeProbability = this.config.lifeProbability;
+        const lifeProbability = this.config.getInitializationSettings(InitializationType.RANDOM);
         this.lifeProbabilityInput.value = lifeProbability * 100 + '';
+
+        this.fieldInitializationTypes.addEventListener("change", event => {
+            event.stopPropagation();
+
+            const target = event.target as HTMLInputElement;
+            const value = target.value as InitializationType;
+
+            this.fieldInitializationTabs.setAttribute("data-state", value);
+            this.sendEvent(
+                EventType.CHANGE_STATE,
+                {field: StateFieldType.INITIALIZATION_TYPE, value}
+            );
+        });
+
+        this.initPatternSelector.addEventListener("change", event => {
+            event.stopPropagation();
+            const value = this.initPatternSelector.value as PatternType;
+
+            this.sendEvent(
+                EventType.CHANGE_STATE,
+                {field: StateFieldType.PATTERN, value}
+            );
+            this.sendEvent(EventType.RESET_GAME);
+        });
+
 
         this.lifeProbabilityInput.addEventListener("input", event => {
             event.stopPropagation();
             const probability = parseInt(this.lifeProbabilityInput.value) / 100;
+
             this.sendEvent(EventType.CHANGE_STATE, {
                 field: StateFieldType.LIFE_PROBABILITY,
                 value: probability,
             } as ChangeStatePayload);
-
-            this.resetButton.click();
+            this.sendEvent(EventType.RESET_GAME);
         });
     }
 
@@ -93,14 +128,13 @@ export class Configurator extends EventEmitter {
     }
 
     private setPlayback(newPlaybackState: boolean) {
-        this.drawButton.disabled = newPlaybackState;
         this.nextStepButton.disabled = newPlaybackState;
-        this.lifeProbabilityInput.disabled = newPlaybackState;
+        this.fieldInitializationTypes.disabled = newPlaybackState;
+        this.fieldInitializationTabs.disabled = newPlaybackState;
         this.styleSelector.disabled = newPlaybackState;
 
-        this.predefinedGameRuleSelector.disabled = newPlaybackState;
         this.gameRuleTypes.disabled = newPlaybackState;
-        this.customGameRuleField.disabled = newPlaybackState;
+        this.gameTypeTabs.disabled = newPlaybackState;
 
         this.sendEvent(EventType.CHANGE_STATE, {
             field: StateFieldType.PLAYBACK,
@@ -156,9 +190,8 @@ export class Configurator extends EventEmitter {
             event.stopPropagation();
             const target = event.target as HTMLInputElement;
 
+            this.gameTypeTabs.setAttribute("data-state", target.value);
             this.isCustomRule = target.value === "custom-rule";
-            this.predefinedGameRuleSelector.hidden = this.isCustomRule;
-            this.customGameRuleField.hidden = !this.isCustomRule;
         });
 
         const changeGameRule = (event: Event) => {
@@ -178,7 +211,7 @@ export class Configurator extends EventEmitter {
 
             try {
                 // 3. update state and show new rule in UI
-                const parsedRule = parseRules(gameRule);
+                const parsedRule = parseRule(gameRule);
                 this.sendEvent(EventType.CHANGE_STATE, {
                     field: StateFieldType.GAME_RULE,
                     value: parsedRule,

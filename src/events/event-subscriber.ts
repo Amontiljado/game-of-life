@@ -14,7 +14,7 @@ export function eventSubscriberMixin<TBase extends Constructor>(Base: TBase) {
             );
         }
 
-        handleEvent(_event: CustomEvent<CustomEventDetails>): void {
+        protected handleEvent(_event: CustomEvent<CustomEventDetails>): void {
             throw new Error("Method not implemented");
         };
     };

@@ -5,6 +5,7 @@
     <meta charset="utf-8"/>
     <meta name="description" content="Conway's Game of Life"/>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="stylesheet" href="./src/styles/index.css" />
 </head>
@@ -20,7 +21,7 @@
         <button id="invert">Invert state</button>
         <button id="step">Next step</button>
         <button id="reset">Reset</button>
-        <button id="draw" hidden>Draw</button>
+<!--        <button id="draw" hidden>Draw</button>-->
     </fieldset>
 
     <details open>
@@ -28,31 +29,47 @@
 
         <fieldset id="field-init" class="radio-group">
             <div>
-                <input type="radio" id="random-values" name="field-init" value="random-values" checked />
+                <input type="radio" id="random-values" name="field-init" value="RANDOM" checked />
                 <label for="random-values">Random values</label>
             </div>
 
-            <div class="hidden">
-                <input type="radio" id="presets" name="field-init" value="presets" />
-                <label for="presets">Presets</label>
+<!--            <div>-->
+<!--                <input type="radio" id="presets" name="field-init" value="PRESET" />-->
+<!--                <label for="presets">Presets</label>-->
+<!--            </div>-->
+
+            <div>
+                <input type="radio" id="patterns" name="field-init" value="PATTERN" />
+                <label for="patterns">Pattern</label>
             </div>
 
-            <div class="hidden">
-                <input type="radio" id="set-manually" name="field-init" value="set-manually" />
-                <label for="set-manually">Set manually</label>
-            </div>
-
-            <div class="hidden">
-                <input type="radio" id="draw-manually" name="field-init" value="draw-manually" />
-                <label for="draw-manually">Draw manually</label>
-            </div>
+<!--            <div>-->
+<!--                <input type="radio" id="draw-manually" name="field-init" value="MANUAL" />-->
+<!--                <label for="draw-manually">Draw manually</label>-->
+<!--            </div>-->
 
         </fieldset>
 
-        <div>
-            <label id="lifeProbabilityLabel" for="lifeProbability">Life probability (%):</label>
-            <input type="number" id="lifeProbability" name="Life probability" min="0" max="100" step="1"/>
-        </div>
+        <fieldset id="initialization-types" class="radio-group" data-state="RANDOM">
+            <div id="random-initialization">
+                <label id="lifeProbabilityLabel" for="lifeProbability">Life probability (%):</label>
+                <input type="number" id="lifeProbability" name="Life probability" min="0" max="100" step="1"/>
+            </div>
+
+            <div id="pattern-initialization">
+                <label for="pattern-selector" hidden>Patterns:</label>
+                <select id="pattern-selector">
+                    <option value="CHECKERBOARD" selected>Checkerboard</option>
+                    <option value="STRIPES_VERTICAL">Vertical stripes</option>
+                    <option value="STRIPES_HORIZONTAL">Horizontal stripes</option>
+                </select>
+            </div>
+
+            <div id="preset-initialization">
+                <label for="preset-selector" hidden>Presets:</label>
+                <select id="preset-selector"></select>
+            </div>
+        </fieldset>
     </details>
     <hr/>
 
@@ -64,7 +81,7 @@
             <legend><b id="current-rule">Active rule:</b></legend>
 
             <div>
-                <input type="radio" id="predefined-rules" name="game-rules-type" value="predefined" checked />
+                <input type="radio" id="predefined-rules" name="game-rules-type" value="predefined-rule" checked />
                 <label for="predefined-rules">Predefined rules</label>
             </div>
 
@@ -74,17 +91,22 @@
             </div>
         </fieldset>
 
-        <label for="game" hidden>Predefined types:</label>
-        <select id="game" name="Game type"></select>
+        <fieldset id="game-types" class="radio-group" data-state="predefined-rule">
+            <div class="game-types predefined-game-type">
+                <label for="game" hidden>Predefined types:</label>
+                <select id="game" name="Game type"></select>
+            </div>
 
-        <label for="custom-game-rule" hidden>Custom type:</label>
-        <input id="custom-game-rule"
-               class="custom-game-rule"
-               type="text"
-               placeholder="For example, B3/S23"
-               pattern="^[bB]\d*(\/[sS]\d*(\/((1\d+)|([2-9]\d*)))?)?$"
-               hidden
-        />
+            <div class="game-types custom-game-type">
+                <label for="custom-game-rule" hidden>Custom type:</label>
+                <input id="custom-game-rule"
+                       class="custom-game-rule"
+                       type="text"
+                       placeholder="For example, B3/S23"
+                       pattern="^[bB]\d*(\/[sS]\d*(\/((1\d+)|([2-9]\d*)))?)?$"
+                />
+            </div>
+        </fieldset>
     </details>
     <hr/>
 

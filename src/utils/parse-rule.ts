@@ -2,7 +2,7 @@ import {GameRule} from "../models/game-rule";
 import {DEFAULT_CELL_TYPES_COUNT} from "../constants";
 
 // Expected pattern: B[<digits>[/S[<digits>[/<generations>]]]], case insensitive
-export const parseRules = (value: string): GameRule => {
+export const parseRule = (value: string): GameRule => {
     const regExp = new RegExp(/^b\d*(\/s\d*(\/((1\d+)|([2-9]\d*)))?)?$/gi);
     if (!regExp.test(value)) throw new Error(`Invalid game rule: ${value}`);
 

@@ -1,6 +1,6 @@
 export interface RuleConfiguration {
-    rule: string;
     name: string;
+    rule: string;
     default?: boolean;
     recommendedPresets: {
         random: number

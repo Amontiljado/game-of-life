@@ -1,9 +1,9 @@
 {
   "version": "0.0.1",
-  "description": "game-of-life",
-  "name": "webpack-project",
+  "name": "game-of-life",
+  "description": "A flexible cellular automaton simulator based on Conway’s Game of Life",
   "scripts": {
-    "dev": "tsc -b && vite",
+    "dev": "tsc -b && vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
