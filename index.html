@@ -51,12 +51,12 @@
         </fieldset>
 
         <fieldset id="initialization-types" class="radio-group" data-state="RANDOM">
-            <div id="random-initialization">
+            <div class="initialization-type random-initialization">
                 <label id="lifeProbabilityLabel" for="lifeProbability">Life probability (%):</label>
                 <input type="number" id="lifeProbability" name="Life probability" min="0" max="100" step="1"/>
             </div>
 
-            <div id="pattern-initialization">
+            <div class="initialization-type pattern-initialization">
                 <label for="pattern-selector" hidden>Patterns:</label>
                 <select id="pattern-selector">
                     <option value="CHECKERBOARD" selected>Checkerboard</option>
@@ -65,7 +65,7 @@
                 </select>
             </div>
 
-            <div id="preset-initialization">
+            <div class="initialization-type preset-initialization">
                 <label for="preset-selector" hidden>Presets:</label>
                 <select id="preset-selector"></select>
             </div>

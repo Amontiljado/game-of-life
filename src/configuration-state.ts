@@ -11,7 +11,7 @@ import {EventType} from "./models/event-type";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {StateFieldType} from "./models/state-field-type";
 import {RuleConfiguration} from "./models/rule-configuration";
-import rules from "../data/rules.json";
+import {loadFile} from "./utils/load-file";
 import {InitializationType} from "./models/initialization-type";
 import {InitializationDetails} from "./models/initialization-details";
 import {PatternType} from "./models/pattern-type";
@@ -19,14 +19,11 @@ import {PatternType} from "./models/pattern-type";
 
 @injectable()
 export class ConfigurationState extends EventBus implements Configuration {
-    constructor() {
-        super();
-    }
-
     async init() {
-        const ruleConfigs: RuleConfiguration[] = rules as RuleConfiguration[];
+        const ruleConfigs = await loadFile<RuleConfiguration[]>("/rules.json");
+
         this._rules = new Map(ruleConfigs.map(
-            presets => ([presets.rule.toUpperCase(), presets])
+            item => ([item.rule.toUpperCase(), item])
         ));
     }
 

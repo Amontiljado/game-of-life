@@ -105,7 +105,7 @@ export class Main extends EventSubscriber {
                 this.invertOnNextStep = false;
             }
             this.visualizer.drawState();
-            setTimeout(() => this.playGame(), DELAY);
+            setTimeout(() => this.config.playback && this.playGame(), DELAY);
         } else {
             // TODO stop automatically if no changed cells
             // this.setPlayback(false);

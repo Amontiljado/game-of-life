@@ -25,27 +25,17 @@
     padding: 0;
 }
 
-#preset-initialization,
-#pattern-initialization,
-#random-initialization {
-    display: none;
-}
-
-[data-state="PRESET"] #preset-initialization,
-[data-state="PATTERN"] #pattern-initialization,
-[data-state="RANDOM"] #random-initialization {
-    display: block;
-}
-
-
+.initialization-type,
 .game-types {
     display: none;
 }
 
 [data-state="predefined-rule"] .predefined-game-type,
-[data-state="custom-rule"] .custom-game-type {
+[data-state="custom-rule"] .custom-game-type,
+
+[data-state="RANDOM"] .random-initialization,
+[data-state="PATTERN"] .pattern-initialization,
+[data-state="PRESET"] .preset-initialization {
     display: block;
 }
-
-
 

@@ -121,10 +121,6 @@ export class Configurator extends EventEmitter {
             event.stopPropagation();
             this.setPlayback(!this.config.playback);
         });
-        this.sendEvent(EventType.CHANGE_STATE, {
-            field: StateFieldType.PLAYBACK,
-            value: false,
-        });
     }
 
     private setPlayback(newPlaybackState: boolean) {
@@ -149,9 +145,8 @@ export class Configurator extends EventEmitter {
             if (this.config.playback) {
                 // playButton works as play/pause button,
                 // so this actually stops the playback 
-                this.playButton.click();
+                this.setPlayback(false);
             }
-            
             this.sendEvent(EventType.RESET_GAME);
         });
     }
