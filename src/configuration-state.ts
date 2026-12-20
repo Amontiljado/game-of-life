@@ -20,7 +20,7 @@ import {PatternType} from "./models/pattern-type";
 @injectable()
 export class ConfigurationState extends EventBus implements Configuration {
     async init() {
-        const ruleConfigs = await loadFile<RuleConfiguration[]>("/rules.json");
+        const ruleConfigs = await loadFile<RuleConfiguration[]>("./rules.json");
 
         this._rules = new Map(ruleConfigs.map(
             item => ([item.rule.toUpperCase(), item])
