@@ -8,7 +8,7 @@ import {StateFieldType} from "./models/state-field-type";
 import {parseRule} from "./utils/parse-rule";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {Configuration} from "./models/configuration";
-import {PatternType} from "./models/pattern-type";
+import {AgarType} from "./models/agar-type";
 
 
 export class Configurator extends EventEmitter {
@@ -25,7 +25,7 @@ export class Configurator extends EventEmitter {
 
     private readonly fieldInitializationTabs: HTMLFieldSetElement;
     private readonly fieldInitializationTypes: HTMLFieldSetElement;
-    private readonly initPatternSelector: HTMLSelectElement;
+    private readonly initAgarSelector: HTMLSelectElement;
 
     private readonly gameTypeTabs: HTMLFieldSetElement;
     private readonly currentGameRule: HTMLElement;
@@ -56,7 +56,7 @@ export class Configurator extends EventEmitter {
 
         this.fieldInitializationTabs = document.getElementById("initialization-types") as HTMLFieldSetElement;
         this.fieldInitializationTypes = document.getElementById("field-init") as HTMLFieldSetElement;
-        this.initPatternSelector = document.getElementById("pattern-selector") as HTMLSelectElement;
+        this.initAgarSelector = document.getElementById("agar-selector") as HTMLSelectElement;
 
         this.init();
     }
@@ -85,13 +85,13 @@ export class Configurator extends EventEmitter {
             );
         });
 
-        this.initPatternSelector.addEventListener("change", event => {
+        this.initAgarSelector.addEventListener("change", event => {
             event.stopPropagation();
-            const value = this.initPatternSelector.value as PatternType;
+            const value = this.initAgarSelector.value as AgarType;
 
             this.sendEvent(
                 EventType.CHANGE_STATE,
-                {field: StateFieldType.PATTERN, value}
+                {field: StateFieldType.AGAR, value}
             );
             this.sendEvent(EventType.RESET_GAME);
         });

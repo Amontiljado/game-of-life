@@ -5,5 +5,5 @@ export enum StateFieldType {
     INITIALIZATION_TYPE = "INITIALIZATION_TYPE",
 
     LIFE_PROBABILITY = "LIFE_PROBABILITY",
-    PATTERN = "PATTERN",
+    AGAR = "AGAR",
 }

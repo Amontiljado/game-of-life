@@ -34,7 +34,7 @@
 [data-state="custom-rule"] .custom-game-type,
 
 [data-state="RANDOM"] .random-initialization,
-[data-state="PATTERN"] .pattern-initialization,
+[data-state="AGAR"] .agar-initialization,
 [data-state="PRESET"] .preset-initialization {
     display: block;
 }

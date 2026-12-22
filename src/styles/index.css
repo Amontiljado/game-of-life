@@ -1,8 +1,22 @@
 @import "panel.css";
 
-body {
+* {
     box-sizing: border-box;
-    border: 1px solid black;
+}
+
+/*body {*/
+/*    margin: 0 5px;*/
+/*}*/
+
+canvas {
+    border: 1px solid;
+}
+
+button {
+    padding: 5px;
+    border: 1px solid gray;
+    border-radius: 4px;
+    cursor: pointer;
 }
 
 fieldset {
@@ -32,3 +46,13 @@ summary {
 .hidden {
     display: none;
 }
+
+/*.header {*/
+/*    display: flex;*/
+/*    align-items: center;*/
+/*    height: 45px;*/
+/*}*/
+
+/*.header > * {*/
+/*    margin-right: 15px;*/
+/*}*/

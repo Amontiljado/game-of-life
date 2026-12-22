@@ -5,7 +5,7 @@ import {container} from "tsyringe";
 import {CONFIGURATION_STATE_TOKEN} from "../constants";
 import {randomInitializer} from "./random-initializer";
 import {presetInitializer} from "./preset-initializer";
-import {patternInitializer} from "./pattern-initializer";
+import {agarInitializer} from "./agar-initializer";
 
 
 export const getInitializer = (): Initializer => {
@@ -14,8 +14,8 @@ export const getInitializer = (): Initializer => {
     switch (initializationType) {
         case InitializationType.PRESET:
             return presetInitializer;
-        case InitializationType.PATTERN:
-            return patternInitializer;
+        case InitializationType.AGAR:
+            return agarInitializer;
         case InitializationType.RANDOM:
         default:
             if (initializationType !== InitializationType.RANDOM) {

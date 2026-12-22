@@ -14,6 +14,7 @@
     <img id="cat_open" src="images/cat_open.jpg" alt="tile" width="10" height="10"/>
     <img id="cat_closed" src="images/cat_closed.jpg" alt="tile" width="10" height="10"/>
 </div>
+<!--<div class="header"></div>-->
 <dialog id="config-panel" open class="panel">
     <fieldset class="controls">
         <legend>Controls</legend>
@@ -39,8 +40,8 @@
 <!--            </div>-->
 
             <div>
-                <input type="radio" id="patterns" name="field-init" value="PATTERN" />
-                <label for="patterns">Pattern</label>
+                <input type="radio" id="agars" name="field-init" value="AGAR" />
+                <label for="agars">Agar</label>
             </div>
 
 <!--            <div>-->
@@ -56,12 +57,23 @@
                 <input type="number" id="lifeProbability" name="Life probability" min="0" max="100" step="1"/>
             </div>
 
-            <div class="initialization-type pattern-initialization">
-                <label for="pattern-selector" hidden>Patterns:</label>
-                <select id="pattern-selector">
-                    <option value="CHECKERBOARD" selected>Checkerboard</option>
-                    <option value="STRIPES_VERTICAL">Vertical stripes</option>
-                    <option value="STRIPES_HORIZONTAL">Horizontal stripes</option>
+            <div class="initialization-type agar-initialization">
+                <label for="agar-selector" hidden>Agars:</label>
+                <select id="agar-selector">
+                    <optgroup label="Lines">
+                        <option value="STRIPES_VERTICAL_W1">Zebra stripes (vertical)</option>
+                        <option value="STRIPES_HORIZONTAL_W1">Zebra stripes (horizontal)</option>
+                        <option value="STRIPES_VERTICAL_W2">Venetian blinds (vertical)</option>
+                        <option value="STRIPES_HORIZONTAL_W2">Venetian blinds (horizontal)</option>
+                        <option value="CHICKEN_WIRE">Chicken wire</option>
+                    </optgroup>
+                    <optgroup label="Tiles">
+                        <option value="CHECKERBOARD" selected>Checkerboard</option>
+                        <option value="ONION_RINGS">Onion rings</option>
+                        <option value="HOUNDSTOOTH">Houndstooth</option>
+                        <option value="HOUNDSTOOTH">Houndstooth</option>
+                        <option value="SQUAREDANCE">Squaredance</option>
+                    </optgroup>
                 </select>
             </div>
 

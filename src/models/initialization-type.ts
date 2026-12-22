@@ -1,6 +1,6 @@
 export enum InitializationType {
     RANDOM = "RANDOM",
-    PATTERN = "PATTERN",
+    AGAR = "AGAR",
     PRESET = "PRESET",
     MANUAL = "MANUAL",
 }

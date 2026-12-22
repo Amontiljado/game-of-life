@@ -2,7 +2,7 @@ import {StateFieldType} from "./state-field-type";
 import {GameRule} from "./game-rule";
 import {CellType} from "./cell-type";
 import {InitializationType} from "./initialization-type";
-import {PatternType} from "./pattern-type";
+import {AgarType} from "./agar-type";
 
 
 export type ChangeStatePayload = {
@@ -21,6 +21,6 @@ export type ChangeStatePayload = {
     field: StateFieldType.INITIALIZATION_TYPE,
     value: InitializationType,
 } | {
-    field: StateFieldType.PATTERN,
-    value: PatternType
+    field: StateFieldType.AGAR,
+    value: AgarType
 };

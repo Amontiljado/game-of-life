@@ -14,7 +14,7 @@ import {RuleConfiguration} from "./models/rule-configuration";
 import {loadFile} from "./utils/load-file";
 import {InitializationType} from "./models/initialization-type";
 import {InitializationDetails} from "./models/initialization-details";
-import {PatternType} from "./models/pattern-type";
+import {AgarType} from "./models/agar-type";
 
 
 @injectable()
@@ -55,7 +55,7 @@ export class ConfigurationState extends EventBus implements Configuration {
     private readonly _initializationSettings: InitializationDetails = {
         [InitializationType.RANDOM]: DEFAULT_LIFE_PROBABILITY,
         [InitializationType.PRESET]: null,
-        [InitializationType.PATTERN]: PatternType.CHECKERBOARD,
+        [InitializationType.AGAR]: AgarType.CHECKERBOARD,
         [InitializationType.MANUAL]: false,
     };
 
@@ -97,8 +97,8 @@ export class ConfigurationState extends EventBus implements Configuration {
             case StateFieldType.LIFE_PROBABILITY:
                 this._initializationSettings[InitializationType.RANDOM] = value;
                 return;
-            case StateFieldType.PATTERN:
-                this._initializationSettings[InitializationType.PATTERN] = value;
+            case StateFieldType.AGAR:
+                this._initializationSettings[InitializationType.AGAR] = value;
                 return;
             default:
                 console.error(`Attempting to change state field: ${field}`);

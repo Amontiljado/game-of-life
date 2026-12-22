@@ -26,4 +26,5 @@ npm run dev
 - performance problem (need to dynamically change rendering speed)
 - exclude static cells from calculation
 - show statistics (text, maybe graphs?)
+- selection & export to RLE
 - tests

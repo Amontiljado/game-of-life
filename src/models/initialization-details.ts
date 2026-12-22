@@ -1,11 +1,11 @@
 import {PresetConfiguration} from "./preset-configuration";
 import {InitializationType} from "./initialization-type";
-import {PatternType} from "./pattern-type";
+import {AgarType} from "./agar-type";
 
 
 export type InitializationDetails = {
     [InitializationType.RANDOM]: number,
     [InitializationType.PRESET]: PresetConfiguration,
-    [InitializationType.PATTERN]: PatternType,
+    [InitializationType.AGAR]: AgarType,
     [InitializationType.MANUAL]: boolean,
 }
