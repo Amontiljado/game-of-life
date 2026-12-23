@@ -10,8 +10,7 @@ import {CustomEventDetails} from "./models/custom-event-details";
 import {EventType} from "./models/event-type";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {StateFieldType} from "./models/state-field-type";
-import {RuleConfiguration} from "./models/rule-configuration";
-import {loadFile} from "./utils/load-file";
+import {RuleConfiguration, RuleConfigurationGroups} from "./models/rule-configuration";
 import {InitializationType} from "./models/initialization-type";
 import {InitializationDetails} from "./models/initialization-details";
 import {AgarType} from "./models/agar-type";
@@ -19,12 +18,13 @@ import {AgarType} from "./models/agar-type";
 
 @injectable()
 export class ConfigurationState extends EventBus implements Configuration {
-    async init() {
-        const ruleConfigs = await loadFile<RuleConfiguration[]>("./rules.json");
-
-        this._rules = new Map(ruleConfigs.map(
-            item => ([item.rule.toUpperCase(), item])
-        ));
+    init(ruleGroups: RuleConfigurationGroups): void {
+        this._rules = new Map(
+            Object
+                .values(ruleGroups)
+                .flat()
+                .map(item => ([item.rule.toUpperCase(), item]))
+        );
     }
 
     private _rules: Map<string, RuleConfiguration>;

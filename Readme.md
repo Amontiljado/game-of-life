@@ -20,7 +20,6 @@ npm run dev
 ```
 
 ## TODO
-- possibly runtime state inversion bug (works fine without simulation)
 - further notation support (RLE, different neighborhoods, etc.)
 - multiple field initialization types: manual (draw mode required), presets (RLE?) etc.
 - performance problem (need to dynamically change rendering speed)

@@ -1,54 +1,71 @@
-[
-  { "rule": "B3/S23", "name": "Conway's Life", "default": true,
-    "recommendedPresets": {
-      "random": 10
+{
+  "Common": [
+    { "rule": "B3/S23", "name": "Conway's Life", "default": true,
+      "recommendedPresets": {
+        "random": 10
+      }
+    },
+    { "rule": "B0123478/S34678", "name": "Inverse Life",
+      "recommendedPresets": {
+        "random": 10
+      }
+    },
+    { "rule": "B2/S", "name": "Seeds" },
+    { "rule": "B3/S012345678", "name": "Flakes" },
+    { "rule": "B34/S34", "name": "34 Life" },
+    { "rule": "B35678/S5678", "name": "Diamoeba" },
+    { "rule": "B3678/S34678", "name": "Day & Night" },
+    { "rule": "B4678/S35678", "name": "Anneal" },
+    { "rule": "B368/S245", "name": "Morley" },
+    { "rule": "B25/S4", "name": "B25/S4" },
+    { "rule": "B3/S12345", "name": "Maze" },
+    { "rule": "B3/S1234", "name": "Mazectric" },
+    { "rule": "B37/S1234", "name": "Mazectric with mouses" },
+    { "rule": "B1/S012345678", "name": "H-tree" },
+    { "rule": "B2/S0", "name": "Live free or die" },
+    { "rule": "B234/S", "name": "Persian carpet" },
+    { "rule": "B378/S235678", "name": "Coagulation" },
+    { "rule": "B1357/S1357", "name": "Replicator" },
+    { "rule": "B36/S125", "name": "2x2" },
+    { "rule": "B36/S23", "name": "HighLife" },
+    { "rule": "B345/S4567", "name": "Assimilation" },
+    { "rule": "B3/S45678", "name": "Coral" },
+    { "rule": "B3678/S235678", "name": "Stains" },
+    {
+      "rule": "B45678/S2345",
+      "name": "Walled cities",
+      "recommendedPresets": {
+        "random": 20
+      }
     }
-  },
-  { "rule": "B0123478/S34678", "name": "Inverse Life",
-    "recommendedPresets": {
-      "random": 10
-    }
-  },
-  { "rule": "B2/S", "name": "Seeds" },
-  { "rule": "B3/S012345678", "name": "Flakes" },
-  { "rule": "B34/S34", "name": "34 Life" },
-  { "rule": "B35678/S5678", "name": "Diamoeba" },
-  { "rule": "B3678/S34678", "name": "Day & Night" },
-  { "rule": "B4678/S35678", "name": "Anneal" },
-  { "rule": "B368/S245", "name": "Morley" },
-  { "rule": "B25/S4", "name": "B25/S4" },
-  { "rule": "B3/S12345", "name": "Maze" },
-  { "rule": "B3/S1234", "name": "Mazectric" },
-  { "rule": "B37/S1234", "name": "Mazectric with mouses" },
-  { "rule": "B1/S012345678", "name": "H-tree" },
-  { "rule": "B2/S0", "name": "Live free or die" },
-  { "rule": "B234/S", "name": "Persian carpet" },
-  { "rule": "B378/S235678", "name": "Coagulation" },
-  { "rule": "B1357/S1357", "name": "Replicator" },
-  { "rule": "B36/S125", "name": "2x2" },
-  { "rule": "B36/S23", "name": "HighLife" },
-  { "rule": "B345/S4567", "name": "Assimilation" },
-  { "rule": "B3/S45678", "name": "Coral" },
-  { "rule": "B3678/S235678", "name": "Stains" },
-  {
-    "rule": "B45678/S2345",
-    "name": "Walled cities",
-    "recommendedPresets": {
-      "random": 20
-    }
-  },
-  {
-    "rule": "B2/S345/4",
-    "name": "Star Wars",
-    "recommendedPresets": {
-      "random": 2
-    }
-  },
-  {
-    "rule": "B2/S/3",
-    "name": "Brian's Brain",
-    "recommendedPresets": {
-      "random": 2
-    }
-  }
-]
+  ],
+  "Generations": [
+    { "name": "9:43 at Knight", "rule": "B34578/S237/4" },
+    { "name": "Banners", "rule": "B3457/S2367/5" },
+    { "name": "Bloomerang", "rule": "B34678/S234/24" },
+    { "name": "Brian 6", "rule": "B246/S6/3" },
+    {
+      "name": "Brian's Brain",
+      "rule": "B2/S/3",
+      "recommendedPresets": {
+        "random": 2
+      }
+    },
+    { "name": "Caterpillars", "rule": "B378/S124567/4" },
+    { "name": "Cooties", "rule": "B2/S23/8" },
+    { "name": "Fireworks", "rule": "B13/S2/21" },
+    { "name": "Frogs", "rule": "B34/S12/3" },
+    { "name": "Lava", "rule": "B45678/S12345/8" },
+    { "name": "Lines", "rule": "B458/S012345/3" },
+    {
+      "name": "Star Wars",
+      "rule": "B2/S345/4",
+      "recommendedPresets": {
+        "random": 2
+      }
+    },
+    { "name": "Sticks", "rule": "B2/S3456/6" },
+    { "name": "Transers", "rule": "B26/S345/5" },
+    { "name": "Xtasy", "rule": "B2356/S1456/16" }
+  ]
+}

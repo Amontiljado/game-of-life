@@ -9,6 +9,7 @@ import {parseRule} from "./utils/parse-rule";
 import {ChangeStatePayload} from "./models/change-state-payload";
 import {Configuration} from "./models/configuration";
 import {AgarType} from "./models/agar-type";
+import {RuleConfigurationGroups} from "./models/rule-configuration";
 
 
 export class Configurator extends EventEmitter {
@@ -34,7 +35,7 @@ export class Configurator extends EventEmitter {
     private readonly customGameRuleField: HTMLInputElement;
     private isCustomRule = false;
 
-    constructor() {
+    constructor(rules: RuleConfigurationGroups) {
         super();
 
         this.config = container.resolve<Configuration>(CONFIGURATION_STATE_TOKEN);
@@ -58,10 +59,11 @@ export class Configurator extends EventEmitter {
         this.fieldInitializationTypes = document.getElementById("field-init") as HTMLFieldSetElement;
         this.initAgarSelector = document.getElementById("agar-selector") as HTMLSelectElement;
 
-        this.init();
+        this.init(rules);
     }
 
-    private init() {
+    private init(rules: RuleConfigurationGroups) {
+        this.setupRulesList(rules);
         this.configureInitializationPanel();
         this.configureControlPanel();
         this.configureStylePanel();
@@ -178,8 +180,6 @@ export class Configurator extends EventEmitter {
     }
 
     private configureGameTypePanel() {
-        this.setupRulesList();
-
         // hide/show controls
         this.gameRuleTypes.addEventListener("change", event => {
             event.stopPropagation();
@@ -225,21 +225,27 @@ export class Configurator extends EventEmitter {
         this.predefinedGameRuleSelector.addEventListener("change", changeGameRule);
     }
 
-    private setupRulesList() {
-        const rules = this.config.rules;
+    private setupRulesList(ruleGroups: RuleConfigurationGroups) {
+        Object.keys(ruleGroups).forEach(groupName => {
+            const group = document.createElement("optgroup");
+            group.label = groupName;
 
-        rules.forEach(({rule, name, default: isDefault}) => {
-            const option = document.createElement("option");
-            option.value = rule;
-            option.label = name;
+            const rules = ruleGroups[groupName];
+            rules.forEach(({rule, name, default: isDefault}) => {
+                const option = document.createElement("option");
+                option.value = rule;
+                option.label = name;
 
-            if (isDefault) {
-                option.selected = isDefault;
-                this.customGameRuleField.value = rule;
-                this.currentGameRule.innerText = `Active rule: ${rule.toUpperCase()}`;
-            }
+                if (isDefault) {
+                    option.selected = isDefault;
+                    this.customGameRuleField.value = rule;
+                    this.currentGameRule.innerText = `Active rule: ${rule.toUpperCase()}`;
+                }
 
-            this.predefinedGameRuleSelector.appendChild(option);
+                group.appendChild(option);
+            });
+
+            this.predefinedGameRuleSelector.appendChild(group);
         });
     }
 }

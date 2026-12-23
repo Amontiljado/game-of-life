@@ -6,3 +6,5 @@ export interface RuleConfiguration {
         random: number
     }
 }
+
+export type RuleConfigurationGroups = Record<string, RuleConfiguration[]>;
